@@ -1,0 +1,18 @@
+{
+  "name": "autosgs-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "bunx tsc --noEmit",
+    "build": "bun run scripts/build.ts",
+    "dev": "bun run scripts/dev.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/chrome": "latest",
+    "happy-dom": "latest",
+    "typescript": "latest"
+  }
+}

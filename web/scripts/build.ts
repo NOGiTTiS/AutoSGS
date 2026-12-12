@@ -1,0 +1,135 @@
+import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import path from 'node:path'
+import { createZipBuffer } from './zip'
+
+const WEB_ROOT = path.resolve(import.meta.dir, '..')
+const SRC_DIR = path.join(WEB_ROOT, 'src')
+const DIST_DIR = path.join(WEB_ROOT, 'dist')
+const MAX_BOOKMARKLET_BYTES = 61440
+
+function toBookmarkletUrl(minifiedJs: string): string {
+  // Strip trailing semicolon/whitespace and escape characters unsafe in javascript: URLs
+  const trimmed = minifiedJs.trim().replace(/;+$/, '')
+  const urlSafe = trimmed
+    .replace(/%/g, '%25')
+    .replace(/\r/g, '')
+    .replace(/\n/g, '%0A')
+    .replace(/#/g, '%23')
+    .replace(/"/g, '%22')
+    .replace(/</g, '%3C')
+    .replace(/>/g, '%3E')
+  return `javascript:(function(){${urlSafe}})()`
+}
+
+function escapeHtmlAttr(value: string): string {
+  return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+}
+
+export async function buildAll(): Promise<{ bookmarkletBytes: number }> {
+  await rm(DIST_DIR, { recursive: true, force: true })
+
+  const bmDir = path.join(DIST_DIR, 'bookmarklet')
+  const extDir = path.join(DIST_DIR, 'extension')
+  const extIconsDir = path.join(extDir, 'icons')
+  const portalDir = path.join(DIST_DIR, 'portal')
+
+  await mkdir(bmDir, { recursive: true })
+  await mkdir(extIconsDir, { recursive: true })
+  await mkdir(portalDir, { recursive: true })
+
+  // 1. Build Bookmarklet
+  const bmBuild = await Bun.build({
+    entrypoints: [path.join(SRC_DIR, 'bookmarklet', 'entry.ts')],
+    minify: true,
+    target: 'browser',
+    format: 'iife',
+  })
+  if (!bmBuild.success) {
+    throw new Error(`Bookmarklet build failed: ${bmBuild.logs.map((l) => l.message).join('\n')}`)
+  }
+
+  const bmJs = await bmBuild.outputs[0].text()
+  const bmMinPath = path.join(bmDir, 'autosgs.min.js')
+  await writeFile(bmMinPath, bmJs, 'utf8')
+
+  const bmUrl = toBookmarkletUrl(bmJs)
+  const bmBytes = Buffer.byteLength(bmUrl, 'utf8')
+  await writeFile(path.join(bmDir, 'bookmarklet-url.txt'), bmUrl, 'utf8')
+
+  if (bmBytes > MAX_BOOKMARKLET_BYTES) {
+    throw new Error(`Bookmarklet size (${bmBytes} bytes) exceeds ${MAX_BOOKMARKLET_BYTES} bytes limit`)
+  }
+
+  // 2. Build Chrome / Edge Extension (MV3)
+  const extBgBuild = await Bun.build({
+    entrypoints: [path.join(SRC_DIR, 'extension', 'background.ts')],
+    minify: true,
+    target: 'browser',
+    format: 'iife',
+  })
+  const extContentBuild = await Bun.build({
+    entrypoints: [path.join(SRC_DIR, 'extension', 'content.ts')],
+    minify: true,
+    target: 'browser',
+    format: 'iife',
+  })
+  const extTeaBridgeBuild = await Bun.build({
+    entrypoints: [path.join(SRC_DIR, 'extension', 'teaBridge.ts')],
+    minify: true,
+    target: 'browser',
+    format: 'iife',
+  })
+  if (!extBgBuild.success || !extContentBuild.success || !extTeaBridgeBuild.success) {
+    throw new Error('Extension build failed')
+  }
+
+  const bgCode = await extBgBuild.outputs[0].text()
+  const contentCode = await extContentBuild.outputs[0].text()
+  const teaBridgeCode = await extTeaBridgeBuild.outputs[0].text()
+  const manifestData = await readFile(path.join(SRC_DIR, 'extension', 'manifest.json'))
+  const sharedIcon = path.resolve(WEB_ROOT, '..', 'assets', 'icon.png')
+  const iconData = await readFile(sharedIcon)
+
+  await writeFile(path.join(extDir, 'background.js'), bgCode, 'utf8')
+  await writeFile(path.join(extDir, 'content.js'), contentCode, 'utf8')
+  await writeFile(path.join(extDir, 'teaBridge.js'), teaBridgeCode, 'utf8')
+  await writeFile(path.join(extDir, 'manifest.json'), manifestData)
+  await writeFile(path.join(extIconsDir, 'icon128.png'), iconData)
+
+  // 3. Build Static Web Portal + Sandbox + Extension ZIP
+  const downloadsDir = path.join(portalDir, 'downloads')
+  await mkdir(downloadsDir, { recursive: true })
+
+  const encoder = new TextEncoder()
+  const zipBytes = createZipBuffer([
+    { name: 'manifest.json', data: new Uint8Array(manifestData) },
+    { name: 'background.js', data: encoder.encode(bgCode) },
+    { name: 'content.js', data: encoder.encode(contentCode) },
+    { name: 'teaBridge.js', data: encoder.encode(teaBridgeCode) },
+    { name: 'icons/icon128.png', data: new Uint8Array(iconData) },
+  ])
+  await writeFile(path.join(downloadsDir, 'autosgs-extension.zip'), zipBytes)
+
+  await copyFile(path.join(SRC_DIR, 'portal', 'portal.css'), path.join(portalDir, 'portal.css'))
+  await copyFile(path.join(SRC_DIR, 'portal', 'sandbox.html'), path.join(portalDir, 'sandbox.html'))
+  await copyFile(bmMinPath, path.join(portalDir, 'autosgs.min.js'))
+
+  const indexTpl = await readFile(path.join(SRC_DIR, 'portal', 'index.html'), 'utf8')
+  const sizeKb = (bmBytes / 1024).toFixed(1)
+  const indexHtml = indexTpl
+    .replace('__BOOKMARKLET_HREF__', escapeHtmlAttr(bmUrl))
+    .replace('__BOOKMARKLET_SIZE_KB__', sizeKb)
+  await writeFile(path.join(portalDir, 'index.html'), indexHtml, 'utf8')
+
+  const zipKb = (zipBytes.length / 1024).toFixed(1)
+  console.log(`✅ Built AutoSGS Web:`)
+  console.log(`   - Bookmarklet: ${sizeKb} KB (${bmBytes} bytes) -> dist/bookmarklet/`)
+  console.log(`   - Extension MV3 -> dist/extension/ (+ ${zipKb} KB ZIP in dist/portal/downloads/)`)
+  console.log(`   - Portal & Sandbox -> dist/portal/`)
+
+  return { bookmarkletBytes: bmBytes }
+}
+
+if (import.meta.main) {
+  await buildAll()
+}

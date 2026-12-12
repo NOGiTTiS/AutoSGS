@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoSGS Sandbox — จำลองหน้าเว็บ SGS 3 โหมด</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Prompt', 'Segoe UI', Tahoma, sans-serif; padding: 24px; background: #f8fafc; color: #0f172a; margin: 0; }
+    .container { max-width: 1120px; margin: 0 auto; }
+    .header-card { background: #ffffff; padding: 20px 24px; border-radius: 14px; border: 1px solid #e2e8f0; margin-bottom: 18px; }
+    h2 { margin: 0 0 8px; color: #5f06c4; font-size: 22px; }
+    .mode-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+    .mode-btn { font-family: inherit; font-size: 13.5px; font-weight: 600; padding: 9px 15px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #fff; color: #475569; cursor: pointer; }
+    .mode-btn.active { background: #5f06c4; color: #fff; border-color: #5f06c4; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .btn-act { font-family: inherit; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 8px; border: none; cursor: pointer; text-decoration: none; }
+    .btn-launch { background: #5f06c4; color: #fff; }
+    .btn-sample { background: #2563eb; color: #fff; }
+    .btn-blank { background: #d97706; color: #fff; }
+    .btn-save { background: #059669; color: #fff; }
+    .btn-iframe { background: #334155; color: #fff; }
+    .btn-clear { background: #dc2626; color: #fff; margin-left: auto; }
+    .stat-bar { background: #f5f0ff; border: 1px solid #d7b3ff; padding: 10px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 600; color: #430293; margin-bottom: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    table { border-collapse: collapse; width: 100%; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; font-size: 13px; }
+    th, td { border: 1px solid #e2e8f0; padding: 6px 8px; text-align: center; }
+    th { background: #1e293b; color: #fff; font-weight: 600; }
+    th.skip-th { background: #64748b; font-size: 12px; }
+    input[type="text"] { width: 54px; padding: 5px 4px; text-align: center; border: 1.5px solid #cbd5e1; border-radius: 6px; font-family: inherit; font-size: 13.5px; font-weight: 600; }
+    input[type="text"]:focus { outline: none; border-color: #5f06c4; background: #f5f0ff; }
+    input.filled { background: #ecfdf5; border-color: #10b981; color: #065f46; }
+    .skipped-input { width: 54px; padding: 5px 4px; text-align: center; border: 1px dashed #94a3b8; border-radius: 6px; background: #f1f5f9; color: #64748b; font-size: 12px; }
+    .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); background: #059669; color: #fff; padding: 10px 18px; border-radius: 10px; display: none; font-weight: 600; z-index: 9999; }
+    iframe.sandbox-frame { width: 100%; height: 640px; border: 2px solid #5f06c4; border-radius: 12px; background: #fff; }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toastMsg"></div>
+  <div class="container">
+    <div class="header-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2>🧪 AutoSGS Sandbox (จำลองระบบ SGS 3 โหมด)</h2>
+        <a href="./index.html" class="btn-act" style="background:#e2e8f0; color:#0f172a;">← กลับหน้าคู่มือ</a>
+      </div>
+
+      <div class="mode-nav">
+        <button class="mode-btn active" id="nav_scores" onclick="switchMode('scores')">📊 1. ผลการเรียน (3 ช่อง)</button>
+        <button class="mode-btn" id="nav_characteristics" onclick="switchMode('characteristics')">⭐ 2. คุณลักษณะฯ (8 ช่อง + ข้าม 4)</button>
+        <button class="mode-btn" id="nav_reading_analysis" onclick="switchMode('reading_analysis')">📖 3. การอ่านฯ (5 ช่อง + ข้าม 3)</button>
+      </div>
+
+      <div id="modeDescription" style="font-size:13.5px; color:#475569;"></div>
+
+      <div class="toolbar">
+        <button class="btn-act btn-launch" onclick="launchAutoSGS()">🚀 เปิด AutoSGS ทดลองกรอกบนหน้านี้</button>
+        <button class="btn-act btn-sample" onclick="copyCurrentSample()">📋 คัดลอกตัวอย่าง (40 คน)</button>
+        <button class="btn-act btn-blank" onclick="copyCurrentWithBlanks()">📋 คัดลอกแบบมีช่องว่าง</button>
+        <button class="btn-act btn-iframe" id="btnIframeToggle" onclick="toggleIframeMode()">🪟 ทดสอบใน iframe: ปิด</button>
+        <button class="btn-act btn-save" onclick="simulateSaveSGS()">💾 บันทึกใน SGS</button>
+        <button class="btn-act btn-clear" onclick="clearAll()">🗑 ล้างค่า</button>
+      </div>
+    </div>
+
+    <div class="stat-bar">
+      <span id="scoreProgress">คะแนนที่กรอกแล้ว: 0 ช่อง</span>
+      <span>คลิกช่องแรก (เลขที่ 1) แล้วกด "▶ เริ่มกรอกทันที" ใน AutoSGS</span>
+    </div>
+
+    <div id="tableMount"></div>
+  </div>
+
+  <script>
+    const firstNames = [
+      'กิตติศักดิ์', 'กัญญารัตน์', 'ชัยวัฒน์', 'ณัฐธิดา', 'ธีรภัทร', 'นภัสสร', 'ปวริศ', 'พรรณพร', 'ภัทรพล', 'วรัญญา',
+      'กิตติพงษ์', 'จิรภา', 'ชญานนท์', 'ดวงกมล', 'ธนกฤต', 'นนทพัทธ์', 'ปรียาภรณ์', 'พีรพัฒน์', 'เมธาสิทธิ์', 'รินรดา',
+      'กฤษฎา', 'ขวัญข้าว', 'จารุวัฒน์', 'ฐิติมา', 'ณภัทร', 'ธนพล', 'เบญจมาศ', 'ปัณณธร', 'พงศกร', 'ศิรภัสสร',
+      'กมลวรรณ', 'เขมทัต', 'ชนิตา', 'โชคชัย', 'ทิพวรรณ', 'นรเสฏฐ์', 'พรทิพย์', 'ภูมิพัฒน์', 'รภัสสิทธิ์', 'อภิสิทธิ์'
+    ]
+    const lastNames = [
+      'สมบูรณ์', 'สดใส', 'รัตนชัย', 'ปัญญา', 'ชูเกียรติ', 'วงศ์ดี', 'แก้วใส', 'สุขเกษม', 'เจริญผล', 'มั่นคง',
+      'พงษ์พาณิชย์', 'บุญมี', 'จันทร์โอชา', 'รัตนโกสินทร์', 'ศิริชัย', 'มีทรัพย์', 'สุขสันต์', 'สุวรรณศรี', 'ทองดี', 'วัฒนา',
+      'ยิ่งเจริญ', 'ทวีโชค', 'บุญเจริญ', 'เลิศวิจิตร', 'จงรักดี', 'แสงอรุณ', 'พงษ์สวัสดิ์', 'สิทธิโชค', 'ใจดี', 'เจริญวงศ์',
+      'มีชัย', 'ยอดเยี่ยม', 'งามเลิศ', 'สว่างดี', 'รุ่งเรือง', 'เกียรติชัย', 'ประสิทธิ์', 'โชติช่วง', 'กมลสิทธิ์', 'ชลธี'
+    ]
+
+    const MODES = {
+      scores: {
+        name: 'ผลการเรียน',
+        desc: 'โหมดผลการเรียน: 3 ช่องคะแนนต่อคน กรอกต่อเนื่องทันที',
+        scoreCols: 3,
+        skipCols: 0,
+        headers: ['เก็บ 1', 'เก็บ 2', 'กลางภาค'],
+        skipHeaders: []
+      },
+      characteristics: {
+        name: 'คุณลักษณะอันพึงประสงค์',
+        desc: 'โหมดคุณลักษณะฯ: 8 ช่อง + 4 ช่องสรุปผลแบบ readonly ที่ต้องข้ามท้ายแถว',
+        scoreCols: 8,
+        skipCols: 4,
+        headers: ['ข้อ 1', 'ข้อ 2', 'ข้อ 3', 'ข้อ 4', 'ข้อ 5', 'ข้อ 6', 'ข้อ 7', 'ข้อ 8'],
+        skipHeaders: ['รวม', 'ฐานนิยม', 'ผล', 'แก้ไข']
+      },
+      reading_analysis: {
+        name: 'การอ่าน คิดวิเคราะห์และเขียน',
+        desc: 'โหมดการอ่านฯ: 5 ช่อง + 3 ช่องสรุปผลแบบ readonly ที่ต้องข้ามท้ายแถว',
+        scoreCols: 5,
+        skipCols: 3,
+        headers: ['ข้อ 1', 'ข้อ 2', 'ข้อ 3', 'ข้อ 4', 'ข้อ 5'],
+        skipHeaders: ['ผลประเมิน', 'ระดับ', 'แก้ไข']
+      }
+    }
+
+    let currentMode = 'scores'
+    let useIframe = false
+
+    function getTargetDoc() {
+      if (!useIframe) return document
+      const frame = document.getElementById('sgsIframe')
+      return frame?.contentDocument || document
+    }
+
+    function buildTableHtml(mode) {
+      const totalColStride = mode.scoreCols + mode.skipCols
+      let html = '<table><thead><tr><th style="width:50px">เลขที่</th><th style="width:180px;text-align:left;padding-left:12px">ชื่อ - นามสกุล</th>'
+      for (const h of mode.headers) html += `<th>${h}</th>`
+      for (const sh of mode.skipHeaders) html += `<th class="skip-th">${sh}</th>`
+      html += '</tr></thead><tbody>'
+      for (let i = 0; i < 40; i += 1) {
+        const prefix = i % 2 === 0 ? 'นาย' : 'นางสาว'
+        html += `<tr><td><b>${i + 1}</b></td><td style="text-align:left;padding-left:12px">${prefix} ${firstNames[i]} ${lastNames[i]}</td>`
+        for (let c = 0; c < mode.scoreCols; c += 1) {
+          const tabIndex = i * totalColStride + c + 1
+          html += `<td><input type="text" id="cell_${tabIndex}" tabindex="${tabIndex}"></td>`
+        }
+        for (let s = 0; s < mode.skipCols; s += 1) {
+          const tabIndex = i * totalColStride + mode.scoreCols + s + 1
+          html += `<td><input type="text" class="skipped-input" tabindex="${tabIndex}" value="-" readonly></td>`
+        }
+        html += '</tr>'
+      }
+      html += '</tbody></table>'
+      return html
+    }
+
+    function attachInputListeners(doc) {
+      doc.querySelectorAll('input[type="text"]:not(.skipped-input)').forEach((el) => {
+        el.addEventListener('input', () => {
+          el.classList.toggle('filled', el.value.trim() !== '')
+          updateStats()
+        })
+      })
+    }
+
+    function renderMount() {
+      const mode = MODES[currentMode]
+      document.getElementById('modeDescription').textContent = mode.desc
+      const mount = document.getElementById('tableMount')
+      if (!useIframe) {
+        mount.innerHTML = buildTableHtml(mode)
+        attachInputListeners(document)
+        updateStats()
+      } else {
+        mount.innerHTML = '<iframe id="sgsIframe" class="sandbox-frame" title="SGS Frame"></iframe>'
+        const frame = document.getElementById('sgsIframe')
+        const fdoc = frame.contentDocument
+        fdoc.open()
+        fdoc.write(`<!DOCTYPE html><html><head><style>
+          body { font-family: Prompt, sans-serif; margin: 10px; }
+          table { border-collapse: collapse; width: 100%; font-size: 13px; }
+          th, td { border: 1px solid #e2e8f0; padding: 6px 8px; text-align: center; }
+          th { background: #1e293b; color: #fff; }
+          th.skip-th { background: #64748b; font-size: 12px; }
+          input[type="text"] { width: 54px; padding: 5px 4px; text-align: center; border: 1.5px solid #cbd5e1; border-radius: 6px; }
+          input.filled { background: #ecfdf5; border-color: #10b981; color: #065f46; }
+          .skipped-input { width: 54px; padding: 5px 4px; text-align: center; border: 1px dashed #94a3b8; border-radius: 6px; background: #f1f5f9; color: #64748b; }
+        </style></head><body>${buildTableHtml(mode)}</body></html>`)
+        fdoc.close()
+        attachInputListeners(fdoc)
+        updateStats()
+      }
+    }
+
+    function switchMode(modeKey) {
+      currentMode = modeKey
+      document.querySelectorAll('.mode-btn').forEach((btn) => btn.classList.remove('active'))
+      document.getElementById(`nav_${modeKey}`).classList.add('active')
+      renderMount()
+    }
+
+    function toggleIframeMode() {
+      useIframe = !useIframe
+      document.getElementById('btnIframeToggle').textContent = `🪟 ทดสอบใน iframe: ${useIframe ? 'เปิด' : 'ปิด'}`
+      renderMount()
+    }
+
+    function updateStats() {
+      const doc = getTargetDoc()
+      const inputs = doc.querySelectorAll('input[type="text"]:not(.skipped-input)')
+      let filled = 0
+      inputs.forEach((inp) => { if (inp.value.trim() !== '') filled += 1 })
+      const pct = inputs.length ? Math.round((filled / inputs.length) * 100) : 0
+      document.getElementById('scoreProgress').textContent = `คะแนนที่กรอกแล้ว: ${filled} / ${inputs.length} ช่อง (${pct}%)`
+    }
+
+    function clearAll() {
+      const doc = getTargetDoc()
+      doc.querySelectorAll('input[type="text"]:not(.skipped-input)').forEach((inp) => {
+        inp.value = ''
+        inp.classList.remove('filled')
+      })
+      updateStats()
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastMsg')
+      toast.textContent = msg
+      toast.style.display = 'block'
+      setTimeout(() => { toast.style.display = 'none' }, 2400)
+    }
+
+    function copyCurrentSample() {
+      let tsv = ''
+      if (currentMode === 'scores') {
+        for (let i = 0; i < 40; i += 1) {
+          tsv += `${15 + (i % 6)}\t${14 + ((i + 2) % 7)}\t${16 + ((i + 1) % 5)}\r\n`
+        }
+      } else if (currentMode === 'characteristics') {
+        for (let i = 0; i < 40; i += 1) {
+          const cols = []
+          for (let c = 0; c < 8; c += 1) cols.push((i + c) % 5 === 0 ? '2' : '3')
+          tsv += cols.join('\t') + '\r\n'
+        }
+      } else {
+        for (let i = 0; i < 40; i += 1) {
+          const cols = []
+          for (let c = 0; c < 5; c += 1) cols.push((i + c) % 4 === 0 ? '2' : '3')
+          tsv += cols.join('\t') + '\r\n'
+        }
+      }
+      navigator.clipboard.writeText(tsv).then(() => showToast('📋 คัดลอกตัวอย่าง 40 คนลงคลิปบอร์ดแล้ว!'))
+    }
+
+    function copyCurrentWithBlanks() {
+      let tsv = ''
+      if (currentMode === 'scores') {
+        for (let i = 0; i < 40; i += 1) {
+          const s1 = (i === 4 || i === 12) ? '' : (15 + (i % 6))
+          const s2 = (i === 8 || i === 19) ? '' : (16 + (i % 5))
+          const s3 = (i === 12 || i === 28) ? '' : (17 + (i % 4))
+          tsv += `${s1}\t${s2}\t${s3}\r\n`
+        }
+      } else if (currentMode === 'characteristics') {
+        for (let i = 0; i < 40; i += 1) {
+          const cols = []
+          for (let c = 0; c < 8; c += 1) cols.push((i === 5 && c >= 2 && c <= 4) ? '' : ((i + c) % 5 === 0 ? '2' : '3'))
+          tsv += cols.join('\t') + '\r\n'
+        }
+      } else {
+        for (let i = 0; i < 40; i += 1) {
+          const cols = []
+          for (let c = 0; c < 5; c += 1) cols.push((i === 7 && c >= 1 && c <= 3) ? '' : ((i + c) % 4 === 0 ? '2' : '3'))
+          tsv += cols.join('\t') + '\r\n'
+        }
+      }
+      navigator.clipboard.writeText(tsv).then(() => showToast('📋 คัดลอกตัวอย่างแบบมีช่องว่างแล้ว!'))
+    }
+
+    function simulateSaveSGS() {
+      showToast(`✅ บันทึกข้อมูล ${MODES[currentMode].name} ลงระบบ SGS เรียบร้อยแล้ว!`)
+    }
+
+    function launchAutoSGS() {
+      if (window.__AUTOSGS_WEB__) {
+        window.__AUTOSGS_WEB__.toggle()
+        return
+      }
+      const script = document.createElement('script')
+      script.src = './autosgs.min.js'
+      document.body.appendChild(script)
+    }
+
+    renderMount()
+  </script>
+</body>
+</html>

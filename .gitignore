@@ -43,3 +43,7 @@ $RECYCLE.BIN/
 # Local logs & Temporary files
 *.log
 scratch/
+
+# Web / Bun artifacts
+web/node_modules/
+web/dist/

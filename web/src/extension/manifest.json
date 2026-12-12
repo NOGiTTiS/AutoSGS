@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "AutoSGS — ระบบช่วยกรอกคะแนน SGS (TU-North)",
+  "version": "1.0.0",
+  "description": "ช่วยกรอกคะแนนจาก Excel / Google Sheets / NewTEA ลงระบบ SGS อัตโนมัติ รองรับครบ 3 โหมดโดยไม่ต้องติดตั้ง .exe",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "icons": {
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "เปิด/ซ่อน AutoSGS",
+    "default_icon": {
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://tea.tn.ac.th/*",
+        "http://tea.local/*",
+        "http://192.168.165.11:8010/*",
+        "http://localhost:3000/*"
+      ],
+      "js": ["teaBridge.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "เปิดหรือซ่อนหน้าต่าง AutoSGS บนหน้าเว็บปัจจุบัน"
+    }
+  }
+}

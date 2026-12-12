@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoSGS Web — ช่วยกรอกคะแนน SGS ไม่ต้องโหลด .exe (TU-North)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./portal.css">
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">⚡</div>
+        <div>
+          <div style="font-weight: 700; font-size: 18px;">AutoSGS Web</div>
+          <div class="muted" style="font-size: 12.5px;">โรงเรียนเตรียมอุดมศึกษา ภาคเหนือ (TU-North)</div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <a class="btn btn-accent" href="./sandbox.html">🧪 ทดลองใช้บน Sandbox</a>
+        <button class="btn" id="btnToggleTheme">🌙 สลับธีม</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h1>กรอกคะแนน SGS อัตโนมัติ — ไม่ต้องดาวน์โหลด .exe</h1>
+      <p class="muted">
+        ใช้งานได้ทันทีบน Chrome, Edge และ Safari ทั้ง Windows, macOS และ Chromebook ไม่ติด Windows SmartScreen หรือ Antivirus
+      </p>
+
+      <div class="cta-row">
+        <a class="bookmarklet-btn" id="bookmarkletLink" href="__BOOKMARKLET_HREF__">⚡ AutoSGS</a>
+        <button class="btn" id="btnCopyBookmarklet">📋 คัดลอกลิงก์ Bookmarklet</button>
+        <span class="muted" style="font-size: 12.5px;">ขนาดไฟล์รวม __BOOKMARKLET_SIZE_KB__ KB (Self-contained 100%)</span>
+      </div>
+
+      <div class="notice">
+        💡 <b>วิธีลากใช้งาน:</b> กด <span class="kbd">Ctrl</span> + <span class="kbd">Shift</span> + <span class="kbd">B</span> (หรือ <span class="kbd">Cmd</span> + <span class="kbd">Shift</span> + <span class="kbd">B</span> บน Mac) เพื่อเปิดแถบ Bookmark Bar จากนั้น<b>ลากปุ่มสีม่วง "⚡ AutoSGS" ด้านบนไปวาง</b>บนแถบ Bookmark
+      </div>
+    </section>
+
+    <section class="grid-3">
+      <div class="card">
+        <h3><span class="step-num">1</span> คัดลอกคะแนน</h3>
+        <p class="muted">คัดลอกคะแนนจาก Excel, Google Sheets หรือระบบ NewTEA ด้วย <span class="kbd">Ctrl+C</span> (รองรับช่องว่างและทุกโหมด)</p>
+      </div>
+      <div class="card">
+        <h3><span class="step-num">2</span> เปิดหน้า SGS แล้วคลิกปุ่ม</h3>
+        <p class="muted">เปิดหน้ากรอกคะแนนในระบบ SGS แล้วคลิกปุ่ม <b>⚡ AutoSGS</b> บนแถบ Bookmark เพื่อเรียกหน้าต่างลอย</p>
+      </div>
+      <div class="card">
+        <h3><span class="step-num">3</span> คลิกช่องแรกแล้วเริ่ม</h3>
+        <p class="muted">คลิกช่องคะแนนแรกของนักเรียนคนที่ 1 แล้วกด <b>▶ เริ่มกรอกทันที</b> (หรือ <span class="kbd">F2</span>) กด <span class="kbd">ESC</span> เพื่อหยุดฉุกเฉิน</p>
+      </div>
+    </section>
+
+    <section class="grid-3">
+      <div class="card">
+        <h3>🧩 ตัวเลือกที่ 2: Chrome / Edge Extension</h3>
+        <p class="muted">เปิดใช้ได้จากแถบส่วนขยายด้านบนขวา (หรือ <span class="kbd">Alt+Shift+S</span>) และ<b>รับคะแนนจาก NewTEA (tea.tn.ac.th) ข้ามแท็บอัตโนมัติ</b></p>
+        <div style="margin: 10px 0;">
+          <a class="btn" href="./downloads/autosgs-extension.zip" download>📦 ดาวน์โหลด Extension (.zip)</a>
+        </div>
+        <p class="muted" style="font-size: 12.5px;">แตกไฟล์ ZIP → เปิด <code>chrome://extensions</code> → เปิด Developer Mode → กด <b>Load unpacked</b> เลือกโฟลเดอร์ที่แตกไว้</p>
+      </div>
+      <div class="card">
+        <h3>💻 ตัวเลือกที่ 3: โปรแกรม Desktop (.exe)</h3>
+        <p class="muted">หากต้องการใช้งานข้ามโปรแกรมอื่นที่ไม่ใช่เบราว์เซอร์ สามารถดาวน์โหลดเวอร์ชันติดตั้งพกพาเดิมได้</p>
+        <a class="btn" href="https://github.com/NOGiTTiS/AutoSGS/releases/latest" target="_blank" rel="noopener">📥 ดาวน์โหลด AutoSGS.exe</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const root = document.documentElement
+    const themeBtn = document.getElementById('btnToggleTheme')
+    themeBtn?.addEventListener('click', () => {
+      root.classList.toggle('dark')
+    })
+
+    const bmLink = document.getElementById('bookmarkletLink')
+    const copyBtn = document.getElementById('btnCopyBookmarklet')
+    copyBtn?.addEventListener('click', async () => {
+      const href = bmLink?.getAttribute('href') || ''
+      try {
+        await navigator.clipboard.writeText(href)
+        copyBtn.textContent = '✅ คัดลอกลิงก์แล้ว!'
+        setTimeout(() => { copyBtn.textContent = '📋 คัดลอกลิงก์ Bookmarklet' }, 2000)
+      } catch {
+        prompt('คัดลอกโค้ด Bookmarklet ด้านล่างนี้ไปสร้าง Bookmark ใหม่:', href)
+      }
+    })
+  </script>
+</body>
+</html>
