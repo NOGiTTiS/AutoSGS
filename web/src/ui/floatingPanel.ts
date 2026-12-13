@@ -201,7 +201,10 @@ export class AutoSGSFloatingPanel {
 
     this.panelEl.innerHTML = `
       <div class="header" id="dragHeader">
-        <div class="header-title" id="headerTitle">⚡ AutoSGS Web</div>
+        <div class="header-title" id="headerTitle">
+          <img class="header-logo" src="https://autosgs.tn.ac.th/logo.png" alt="" onerror="this.style.display='none'">
+          <span id="headerTitleText">AutoSGS Web</span>
+        </div>
         <div class="header-actions">
           <button class="icon-btn" id="btnTheme" title="สลับธีม">☀️</button>
           <button class="icon-btn" id="btnScale" title="ขนาดตัวอักษร">A</button>
@@ -649,12 +652,12 @@ export class AutoSGSFloatingPanel {
     if (minBtn) {
       minBtn.textContent = this.isMinimized ? '▢' : '—'
     }
-    const titleEl = this.q('#headerTitle')
+    const titleEl = this.q('#headerTitleText')
     if (titleEl) {
       titleEl.textContent =
         this.isMinimized && !this.matrix.isEmpty
-          ? `⚡ AutoSGS (${this.matrix.totalRows} แถว)`
-          : '⚡ AutoSGS Web'
+          ? `AutoSGS (${this.matrix.totalRows} แถว)`
+          : 'AutoSGS Web'
     }
   }
 

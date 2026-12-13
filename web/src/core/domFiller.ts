@@ -233,7 +233,7 @@ export class DomFillerEngine {
     this.clearHighlight()
     this._highlightedEl = el
     this._prevOutline = el.style.outline
-    el.style.outline = '2px solid #5f06c4'
+    el.style.outline = '2px solid #ec4899'
   }
 
   private clearHighlight(): void {

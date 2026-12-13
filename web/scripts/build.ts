@@ -116,6 +116,7 @@ export async function buildAll(): Promise<{ bookmarkletBytes: number }> {
   await copyFile(path.join(SRC_DIR, 'portal', 'portal.css'), path.join(portalDir, 'portal.css'))
   await copyFile(path.join(SRC_DIR, 'portal', 'sandbox.html'), path.join(portalDir, 'sandbox.html'))
   await copyFile(bmMinPath, path.join(portalDir, 'autosgs.min.js'))
+  await writeFile(path.join(portalDir, 'logo.png'), iconData)
 
   const indexTpl = await readFile(path.join(SRC_DIR, 'portal', 'index.html'), 'utf8')
   const sizeKb = (bmBytes / 1024).toFixed(1)

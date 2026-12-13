@@ -9,9 +9,9 @@ export const PANEL_CSS = `
 }
 
 .panel {
-  --brand: #5f06c4;
-  --brand-hover: #5203ad;
-  --brand-soft: #f5f0ff;
+  --brand: #ec4899;
+  --brand-hover: #db2777;
+  --brand-soft: #fdf2f8;
   --bg: #ffffff;
   --bg-muted: #f1f5f9;
   --text: #0f172a;
@@ -43,9 +43,9 @@ export const PANEL_CSS = `
 }
 
 .panel.dark {
-  --brand: #9d47ff;
-  --brand-hover: #8b2eff;
-  --brand-soft: #2f0463;
+  --brand: #f472b6;
+  --brand-hover: #ec4899;
+  --brand-soft: #500724;
   --bg: #0f172a;
   --bg-muted: #1e293b;
   --text: #f8fafc;
@@ -96,6 +96,15 @@ export const PANEL_CSS = `
   gap: 6px;
   font-weight: 700;
   font-size: 14px;
+}
+
+.header-logo {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  object-fit: contain;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 1px;
 }
 
 .header-actions {

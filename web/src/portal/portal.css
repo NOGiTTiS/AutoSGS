@@ -1,9 +1,9 @@
 :root {
-  --brand-50: #f5f0ff;
-  --brand-100: #ebd9ff;
-  --brand-400: #9d47ff;
-  --brand-500: #5f06c4;
-  --brand-600: #5203ad;
+  --brand-50: #fdf2f8;
+  --brand-100: #fce7f3;
+  --brand-400: #f472b6;
+  --brand-500: #ec4899;
+  --brand-600: #db2777;
   --bg: #f8fafc;
   --card: #ffffff;
   --fg: #0f172a;
@@ -59,12 +59,18 @@ body {
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: var(--brand-500);
-  color: #ffffff;
+  background: var(--brand-50);
+  border: 1px solid var(--brand-100);
+  padding: 4px;
+  overflow: hidden;
   display: grid;
   place-items: center;
-  font-size: 22px;
-  font-weight: 700;
+}
+
+.brand-badge img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .hero {
@@ -106,7 +112,7 @@ body {
   padding: 13px 22px;
   border-radius: 12px;
   cursor: grab;
-  box-shadow: 0 8px 20px rgba(95, 6, 196, 0.28);
+  box-shadow: 0 8px 20px rgba(236, 72, 153, 0.28);
   transition: transform 0.15s, background 0.15s;
 }
 
