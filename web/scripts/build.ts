@@ -6,6 +6,8 @@ const WEB_ROOT = path.resolve(import.meta.dir, '..')
 const SRC_DIR = path.join(WEB_ROOT, 'src')
 const DIST_DIR = path.join(WEB_ROOT, 'dist')
 const MAX_BOOKMARKLET_BYTES = 61440
+const LOADER_BOOKMARKLET_URL =
+  "javascript:(function(){if(window.__AUTOSGS_WEB__){window.__AUTOSGS_WEB__.toggle();return}var s=document.createElement('script');s.src='https://autosgs.tn.ac.th/autosgs.min.js?v='+Date.now();document.head.appendChild(s)})()"
 
 function toBookmarkletUrl(minifiedJs: string): string {
   // Strip trailing semicolon/whitespace and escape characters unsafe in javascript: URLs
@@ -55,6 +57,7 @@ export async function buildAll(): Promise<{ bookmarkletBytes: number }> {
   const bmUrl = toBookmarkletUrl(bmJs)
   const bmBytes = Buffer.byteLength(bmUrl, 'utf8')
   await writeFile(path.join(bmDir, 'bookmarklet-url.txt'), bmUrl, 'utf8')
+  await writeFile(path.join(bmDir, 'loader-url.txt'), LOADER_BOOKMARKLET_URL, 'utf8')
 
   if (bmBytes > MAX_BOOKMARKLET_BYTES) {
     throw new Error(`Bookmarklet size (${bmBytes} bytes) exceeds ${MAX_BOOKMARKLET_BYTES} bytes limit`)
@@ -116,9 +119,12 @@ export async function buildAll(): Promise<{ bookmarkletBytes: number }> {
 
   const indexTpl = await readFile(path.join(SRC_DIR, 'portal', 'index.html'), 'utf8')
   const sizeKb = (bmBytes / 1024).toFixed(1)
+  const loaderChars = String(LOADER_BOOKMARKLET_URL.length)
   const indexHtml = indexTpl
     .replace('__BOOKMARKLET_HREF__', escapeHtmlAttr(bmUrl))
     .replace('__BOOKMARKLET_SIZE_KB__', sizeKb)
+    .replace('__LOADER_BOOKMARKLET_HREF__', escapeHtmlAttr(LOADER_BOOKMARKLET_URL))
+    .replace('__LOADER_BOOKMARKLET_CHARS__', loaderChars)
   await writeFile(path.join(portalDir, 'index.html'), indexHtml, 'utf8')
 
   const zipKb = (zipBytes.length / 1024).toFixed(1)

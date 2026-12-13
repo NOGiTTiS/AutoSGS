@@ -38,8 +38,26 @@
       </div>
 
       <div class="notice">
-        💡 <b>วิธีลากใช้งาน:</b> กด <span class="kbd">Ctrl</span> + <span class="kbd">Shift</span> + <span class="kbd">B</span> (หรือ <span class="kbd">Cmd</span> + <span class="kbd">Shift</span> + <span class="kbd">B</span> บน Mac) เพื่อเปิดแถบ Bookmark Bar จากนั้น<b>ลากปุ่มสีม่วง "⚡ AutoSGS" ด้านบนไปวาง</b>บนแถบ Bookmark
+        💡 <b>วิธีลากใช้งาน (คอมพิวเตอร์):</b> กด <span class="kbd">Ctrl</span> + <span class="kbd">Shift</span> + <span class="kbd">B</span> (หรือ <span class="kbd">Cmd</span> + <span class="kbd">Shift</span> + <span class="kbd">B</span> บน Mac) เพื่อเปิดแถบ Bookmark Bar จากนั้น<b>ลากปุ่มสีม่วง "⚡ AutoSGS" ด้านบนไปวาง</b>บนแถบ Bookmark
       </div>
+    </section>
+
+    <section class="hero" style="padding: 22px 26px;">
+      <h2 style="margin: 0 0 6px; font-size: 20px; color: var(--brand-500);">📱 สำหรับ iPad (Safari) &amp; Android Tablet (Chrome)</h2>
+      <p class="muted" style="margin: 0 0 12px;">
+        บนแท็บเล็ตแนะนำให้ใช้ <b>ลิงก์แบบสั้น (~__LOADER_BOOKMARKLET_CHARS__ ตัวอักษร)</b> เพื่อไม่ให้ Safari/Chrome ตัดโค้ดทิ้ง และอัปเดตเวอร์ชันใหม่อัตโนมัติ (รองรับลากด้วยนิ้ว, ปุ่ม <b>—</b> ย่อเป็นแคปซูล, และโหมดไม่เด้งแป้นพิมพ์)
+      </p>
+      <div class="cta-row" style="margin-top: 8px;">
+        <button class="btn btn-accent" id="btnCopyLoader" data-loader="__LOADER_BOOKMARKLET_HREF__">📋 คัดลอกลิงก์แบบสั้น (iPad / Tablet)</button>
+      </div>
+      <ol class="muted" style="margin: 10px 0 0; padding-left: 20px; font-size: 13.5px;">
+        <li>กดปุ่ม <b>"คัดลอกลิงก์แบบสั้น"</b> ด้านบน</li>
+        <li>กดปุ่มแชร์/ดาวเพื่อ <b>เพิ่มหน้านี้เป็น Bookmark</b> ตั้งชื่อว่า <code>AutoSGS</code> → กด <b>แก้ไข (Edit) Bookmark</b> → ลบ URL เดิมแล้ว <b>วาง (Paste)</b> ลิงก์ที่คัดลอกไว้ → กดบันทึก</li>
+        <li>เปิดหน้ากรอกคะแนน SGS → แตะที่ช่อง <b>Address Bar ด้านบน</b> พิมพ์ <code>AutoSGS</code> แล้วแตะเลือก Bookmark (ใช้ได้ทั้ง Safari iPad และ Chrome บนแท็บเล็ต)</li>
+      </ol>
+      <p class="muted" style="margin: 8px 0 0; font-size: 12.5px;">
+        💡 ทิปบนแท็บเล็ต: กดปุ่ม <b>—</b> มุมขวาบนของหน้าต่าง AutoSGS เพื่อย่อเป็นแคปซูลเวลาแตะเลือกช่องคะแนนแรก
+      </p>
     </section>
 
     <section class="grid-3">
@@ -91,6 +109,17 @@
         setTimeout(() => { copyBtn.textContent = '📋 คัดลอกลิงก์ Bookmarklet' }, 2000)
       } catch {
         prompt('คัดลอกโค้ด Bookmarklet ด้านล่างนี้ไปสร้าง Bookmark ใหม่:', href)
+      }
+    })
+    const loaderBtn = document.getElementById('btnCopyLoader')
+    loaderBtn?.addEventListener('click', async () => {
+      const loaderHref = loaderBtn.getAttribute('data-loader') || ''
+      try {
+        await navigator.clipboard.writeText(loaderHref)
+        loaderBtn.textContent = '✅ คัดลอกลิงก์แบบสั้นแล้ว!'
+        setTimeout(() => { loaderBtn.textContent = '📋 คัดลอกลิงก์แบบสั้น (iPad / Tablet)' }, 2200)
+      } catch {
+        prompt('คัดลอกลิงก์แบบสั้นด้านล่างนี้ไปวางใน Bookmark:', loaderHref)
       }
     })
   </script>

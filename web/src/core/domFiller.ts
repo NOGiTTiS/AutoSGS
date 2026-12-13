@@ -160,9 +160,11 @@ export function getTabbableElements(
   return items.map((item) => item.el)
 }
 
-export function setElementValue(el: EditableElement, value: string): void {
+export function setElementValue(el: EditableElement, value: string, skipFocus = false): void {
   try {
-    el.focus()
+    if (!skipFocus) {
+      el.focus()
+    }
     el.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
   } catch {
     // Ignore focus/scroll issues in headless environments
@@ -304,6 +306,16 @@ export class DomFillerEngine {
         return false
       }
 
+      const skipFocus = Boolean(options.preventKeyboardPopup)
+      if (skipFocus) {
+        try {
+          const active = targetDoc.activeElement as HTMLElement | null
+          active?.blur?.()
+        } catch {
+          // Ignore blur errors
+        }
+      }
+
       // 2. Traversal & Fill phase
       let cursor = startIndex
       let cellCounter = 0
@@ -339,7 +351,7 @@ export class DomFillerEngine {
           if (cellValue !== '') {
             if (isEditableTarget(el)) {
               this.applyHighlight(el)
-              setElementValue(el, cellValue)
+              setElementValue(el, cellValue, skipFocus)
               dispatchBlur(el)
             } else if (!warnedReadonly) {
               warnedReadonly = true
@@ -347,7 +359,9 @@ export class DomFillerEngine {
             }
           } else {
             try {
-              el.focus()
+              if (!skipFocus) {
+                el.focus()
+              }
               dispatchBlur(el)
             } catch {
               // Ignore focus errors
@@ -356,7 +370,7 @@ export class DomFillerEngine {
 
           cursor += 1
           const nextEl = tabbables[cursor]
-          if (nextEl) {
+          if (nextEl && !skipFocus) {
             try {
               nextEl.focus()
             } catch {
@@ -378,7 +392,7 @@ export class DomFillerEngine {
           cursor += extraRowEndTabs
           const tabbables = getTabbableElements(targetDoc)
           const landedEl = tabbables[cursor]
-          if (landedEl) {
+          if (landedEl && !skipFocus) {
             try {
               landedEl.focus()
             } catch {

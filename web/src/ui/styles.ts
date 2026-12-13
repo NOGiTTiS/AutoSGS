@@ -70,6 +70,24 @@ export const PANEL_CSS = `
   border-radius: 13px 13px 0 0;
   cursor: move;
   user-select: none;
+  touch-action: none;
+}
+
+.panel.minimized {
+  width: auto;
+  min-width: 165px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.panel.minimized .header {
+  border-radius: 999px;
+  padding: 8px 12px;
+  gap: 8px;
+}
+
+.panel.minimized .body {
+  display: none;
 }
 
 .header-title {
@@ -325,5 +343,42 @@ export const PANEL_CSS = `
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 6px;
+}
+
+.tablet-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+}
+
+.tablet-toggle input {
+  accent-color: var(--brand);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger {
+    min-height: 42px;
+    font-size: 14px;
+  }
+
+  .mode-btn {
+    min-height: 38px;
+    padding: 8px 4px;
+  }
+
+  .icon-btn {
+    min-width: 34px;
+    min-height: 32px;
+  }
 }
 `

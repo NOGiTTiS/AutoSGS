@@ -42,11 +42,17 @@ export class AutoSGSFloatingPanel {
   private shadow: ShadowRoot | null = null
   private panelEl: HTMLDivElement | null = null
   private isVisible = true
+  private isMinimized = false
+  private preventKeyboardPopup = false
   private showPreview = false
 
   private lastFocusedEl: HTMLElement | null = null
   private lastFocusedDoc: Document | null = null
   private boundDocs = new Set<Document>()
+
+  private readonly onWindowResizeBound = (): void => {
+    this.clampPanelToViewport()
+  }
 
   private readonly onFocusInBound = (e: FocusEvent): void => {
     const target = e.target as Element | null
@@ -80,6 +86,11 @@ export class AutoSGSFloatingPanel {
 
   async mount(): Promise<void> {
     this.config = await loadConfig(this.storage)
+    const isCoarse =
+      typeof window !== 'undefined' &&
+      (Boolean(window.matchMedia?.('(pointer: coarse)')?.matches) ||
+        (navigator.maxTouchPoints ?? 0) > 0)
+    this.preventKeyboardPopup = isCoarse
 
     const existing = document.getElementById(AUTOSGS_HOST_ID) as HTMLDivElement | null
     if (existing) {
@@ -107,6 +118,7 @@ export class AutoSGSFloatingPanel {
     this.applyThemeAndScale()
     this.attachDocumentListeners()
     this.enableDrag()
+    window.addEventListener('resize', this.onWindowResizeBound)
     this.captureCurrentActiveElement()
     void this.tryLoadHandoff()
   }
@@ -137,6 +149,7 @@ export class AutoSGSFloatingPanel {
 
   destroy(): void {
     this.engine.stop('ปิดหน้าต่าง AutoSGS')
+    window.removeEventListener('resize', this.onWindowResizeBound)
     for (const doc of this.boundDocs) {
       doc.removeEventListener('focusin', this.onFocusInBound, true)
       doc.removeEventListener('keydown', this.onKeyDownBound, true)
@@ -188,11 +201,12 @@ export class AutoSGSFloatingPanel {
 
     this.panelEl.innerHTML = `
       <div class="header" id="dragHeader">
-        <div class="header-title">⚡ AutoSGS Web</div>
+        <div class="header-title" id="headerTitle">⚡ AutoSGS Web</div>
         <div class="header-actions">
           <button class="icon-btn" id="btnTheme" title="สลับธีม">☀️</button>
           <button class="icon-btn" id="btnScale" title="ขนาดตัวอักษร">A</button>
           <button class="icon-btn" id="btnSound" title="เปิด/ปิดเสียง">🔊</button>
+          <button class="icon-btn" id="btnMinimize" title="ย่อ/ขยายหน้าต่าง">—</button>
           <button class="icon-btn" id="btnClose" title="ซ่อนหน้าต่าง">✕</button>
         </div>
       </div>
@@ -223,6 +237,10 @@ export class AutoSGSFloatingPanel {
             <span class="summary-text" id="delayLabel">${delaySec}s ${delayMs <= 20 ? '⚡ Turbo' : ''}</span>
           </div>
           <input class="slider" id="delaySlider" type="range" min="10" max="500" step="10" value="${delayMs}">
+          <label class="tablet-toggle">
+            <input type="checkbox" id="chkTabletMode" ${this.preventKeyboardPopup ? 'checked' : ''}>
+            <span>📱 โหมดแท็บเล็ต (ไม่เด้งแป้นพิมพ์)</span>
+          </label>
         </div>
 
         <div class="action-grid" id="actionRow">
@@ -248,6 +266,12 @@ export class AutoSGSFloatingPanel {
 
   private bindEvents(): void {
     this.q('#btnClose')?.addEventListener('click', () => this.hide())
+    this.q('#btnMinimize')?.addEventListener('click', () => this.toggleMinimize())
+
+    const tabletChk = this.q<HTMLInputElement>('#chkTabletMode')
+    tabletChk?.addEventListener('change', () => {
+      this.preventKeyboardPopup = Boolean(tabletChk.checked)
+    })
 
     this.q('#btnTheme')?.addEventListener('click', () => {
       this.config.theme = this.config.theme === 'dark' ? 'light' : 'dark'
@@ -421,6 +445,7 @@ export class AutoSGSFloatingPanel {
     if (summaryEl) {
       summaryEl.textContent = summarizeMatrix(this.matrix)
     }
+    this.syncMinimizeUI()
     this.updateColumnValidation()
     this.renderPreview()
     this.hideSaveReminder()
@@ -582,6 +607,7 @@ export class AutoSGSFloatingPanel {
       delayMs,
       countdownSeconds: withCountdown ? this.config.countdownSeconds : 0,
       extraRowEndTabs: spec.extraRowEndTabs,
+      preventKeyboardPopup: this.preventKeyboardPopup,
       onCountdown: (sec) => {
         playCountdownBeep(this.config.soundEnabled)
         this.setStatus(`กำลังเริ่มใน ${sec} วินาที... คลิกช่องแรกค้างไว้`)
@@ -608,6 +634,46 @@ export class AutoSGSFloatingPanel {
     })
   }
 
+  private toggleMinimize(): void {
+    this.isMinimized = !this.isMinimized
+    this.syncMinimizeUI()
+    this.clampPanelToViewport()
+  }
+
+  private syncMinimizeUI(): void {
+    if (!this.panelEl) {
+      return
+    }
+    this.panelEl.classList.toggle('minimized', this.isMinimized)
+    const minBtn = this.q('#btnMinimize')
+    if (minBtn) {
+      minBtn.textContent = this.isMinimized ? '▢' : '—'
+    }
+    const titleEl = this.q('#headerTitle')
+    if (titleEl) {
+      titleEl.textContent =
+        this.isMinimized && !this.matrix.isEmpty
+          ? `⚡ AutoSGS (${this.matrix.totalRows} แถว)`
+          : '⚡ AutoSGS Web'
+    }
+  }
+
+  private clampPanelToViewport(): void {
+    const panel = this.panelEl
+    if (!panel || !panel.style.left || panel.style.left === 'auto') {
+      return
+    }
+    const currentLeft = Number.parseFloat(panel.style.left)
+    const currentTop = Number.parseFloat(panel.style.top)
+    if (Number.isNaN(currentLeft) || Number.isNaN(currentTop)) {
+      return
+    }
+    const maxLeft = Math.max(8, window.innerWidth - 100)
+    const maxTop = Math.max(8, window.innerHeight - 60)
+    panel.style.left = `${Math.max(8, Math.min(maxLeft, currentLeft))}px`
+    panel.style.top = `${Math.max(8, Math.min(maxTop, currentTop))}px`
+  }
+
   private enableDrag(): void {
     const header = this.q('#dragHeader')
     const panel = this.panelEl
@@ -616,16 +682,18 @@ export class AutoSGSFloatingPanel {
     }
 
     let dragging = false
+    let activePointerId: number | null = null
     let startX = 0
     let startY = 0
     let origLeft = 0
     let origTop = 0
 
-    header.addEventListener('mousedown', (e: MouseEvent) => {
+    header.addEventListener('pointerdown', (e: PointerEvent) => {
       if ((e.target as HTMLElement)?.closest('button')) {
         return
       }
       dragging = true
+      activePointerId = e.pointerId
       const rect = panel.getBoundingClientRect()
       startX = e.clientX
       startY = e.clientY
@@ -634,21 +702,30 @@ export class AutoSGSFloatingPanel {
       panel.style.right = 'auto'
       panel.style.left = `${origLeft}px`
       panel.style.top = `${origTop}px`
+      header.setPointerCapture?.(e.pointerId)
       e.preventDefault()
     })
 
-    window.addEventListener('mousemove', (e: MouseEvent) => {
-      if (!dragging) {
+    const onMove = (e: PointerEvent): void => {
+      if (!dragging || (activePointerId !== null && e.pointerId !== activePointerId)) {
         return
       }
       const nextLeft = Math.max(8, Math.min(window.innerWidth - 100, origLeft + (e.clientX - startX)))
       const nextTop = Math.max(8, Math.min(window.innerHeight - 60, origTop + (e.clientY - startY)))
       panel.style.left = `${nextLeft}px`
       panel.style.top = `${nextTop}px`
-    })
+    }
 
-    window.addEventListener('mouseup', () => {
+    const onEnd = (e: PointerEvent): void => {
+      if (activePointerId !== null && e.pointerId !== activePointerId) {
+        return
+      }
       dragging = false
-    })
+      activePointerId = null
+    }
+
+    header.addEventListener('pointermove', onMove)
+    header.addEventListener('pointerup', onEnd)
+    header.addEventListener('pointercancel', onEnd)
   }
 }

@@ -187,4 +187,42 @@ describe('DomFillerEngine', () => {
     expect(ok).toBe(true)
     expect(frameInputs.map((i) => i.value)).toEqual(['19', '20', '18'])
   })
+
+  test('Tablet mode (preventKeyboardPopup): fills values and dispatches events without calling focus()', async () => {
+    const win = new Window()
+    const doc = win.document as unknown as Document
+    const inputs = buildGradingTable(doc, 2, 3, 0)
+
+    let focusCalls = 0
+    let changeEvents = 0
+    let blurEvents = 0
+    inputs.forEach((inp) => {
+      inp.focus = () => {
+        focusCalls += 1
+      }
+      inp.addEventListener('change', () => {
+        changeEvents += 1
+      })
+      inp.addEventListener('blur', () => {
+        blurEvents += 1
+      })
+    })
+
+    const engine = new DomFillerEngine()
+    const ok = await engine.start({
+      matrix: parseTsv('18\t19\t20\n15\t\t17'),
+      startElement: inputs[0],
+      targetDoc: doc,
+      delayMs: 0,
+      countdownSeconds: 0,
+      extraRowEndTabs: 0,
+      preventKeyboardPopup: true,
+    })
+
+    expect(ok).toBe(true)
+    expect(inputs.map((i) => i.value)).toEqual(['18', '19', '20', '15', '', '17'])
+    expect(focusCalls).toBe(0)
+    expect(changeEvents).toBe(5)
+    expect(blurEvents).toBe(6)
+  })
 })

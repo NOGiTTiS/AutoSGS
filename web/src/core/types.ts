@@ -95,4 +95,5 @@ export interface FillOptions extends FillCallbacks {
   delayMs: number
   countdownSeconds: number
   extraRowEndTabs: number
+  preventKeyboardPopup?: boolean
 }
