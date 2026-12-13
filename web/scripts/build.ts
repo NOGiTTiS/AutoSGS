@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { createZipBuffer } from './zip'
@@ -113,8 +114,20 @@ export async function buildAll(): Promise<{ bookmarkletBytes: number }> {
   ])
   await writeFile(path.join(downloadsDir, 'autosgs-extension.zip'), zipBytes)
 
-  await copyFile(path.join(SRC_DIR, 'portal', 'portal.css'), path.join(portalDir, 'portal.css'))
-  await copyFile(path.join(SRC_DIR, 'portal', 'sandbox.html'), path.join(portalDir, 'sandbox.html'))
+  const cssBytes = await readFile(path.join(SRC_DIR, 'portal', 'portal.css'))
+  const assetHash = createHash('sha256')
+    .update(cssBytes)
+    .update(iconData)
+    .digest('hex')
+    .slice(0, 8)
+
+  await writeFile(path.join(portalDir, 'portal.css'), cssBytes)
+  const sandboxTpl = await readFile(path.join(SRC_DIR, 'portal', 'sandbox.html'), 'utf8')
+  await writeFile(
+    path.join(portalDir, 'sandbox.html'),
+    sandboxTpl.replaceAll('__ASSET_HASH__', assetHash),
+    'utf8',
+  )
   await copyFile(bmMinPath, path.join(portalDir, 'autosgs.min.js'))
   await writeFile(path.join(portalDir, 'logo.png'), iconData)
 
@@ -126,6 +139,7 @@ export async function buildAll(): Promise<{ bookmarkletBytes: number }> {
     .replace('__BOOKMARKLET_SIZE_KB__', sizeKb)
     .replace('__LOADER_BOOKMARKLET_HREF__', escapeHtmlAttr(LOADER_BOOKMARKLET_URL))
     .replace('__LOADER_BOOKMARKLET_CHARS__', loaderChars)
+    .replaceAll('__ASSET_HASH__', assetHash)
   await writeFile(path.join(portalDir, 'index.html'), indexHtml, 'utf8')
 
   const zipKb = (zipBytes.length / 1024).toFixed(1)

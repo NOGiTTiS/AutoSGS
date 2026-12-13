@@ -58,6 +58,7 @@ body {
 .brand-badge {
   width: 44px;
   height: 44px;
+  flex-shrink: 0;
   border-radius: 12px;
   background: var(--brand-50);
   border: 1px solid var(--brand-100);
@@ -68,8 +69,11 @@ body {
 }
 
 .brand-badge img {
+  display: block;
   width: 100%;
   height: 100%;
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
 }
 
