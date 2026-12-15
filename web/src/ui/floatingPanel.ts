@@ -9,8 +9,9 @@ import {
   collectAccessibleDocuments,
   isEditableTarget,
 } from '../core/domFiller'
+import { getStrings, type WebStrings } from '../core/i18n'
 import {
-  MODE_SPECS,
+  getLocalizedModeSpec,
   getModeDelayMs,
   setModeDelayMs,
   validateMatrixColumns,
@@ -69,7 +70,7 @@ export class AutoSGSFloatingPanel {
   private readonly onKeyDownBound = (e: KeyboardEvent): void => {
     if (e.key === 'Escape' && this.engine.isRunning) {
       e.preventDefault()
-      this.engine.stop('หยุดฉุกเฉินโดยผู้ใช้ (ESC)')
+      this.engine.stop(this.s().statusStopEsc)
       playStopTone(this.config.soundEnabled)
       return
     }
@@ -77,6 +78,10 @@ export class AutoSGSFloatingPanel {
       e.preventDefault()
       void this.handleStart(false)
     }
+  }
+
+  private s(): WebStrings {
+    return getStrings(this.config.language)
   }
 
   constructor(storage: ConfigStorageAdapter, handoff?: HandoffStorageAdapter) {
@@ -148,7 +153,7 @@ export class AutoSGSFloatingPanel {
   }
 
   destroy(): void {
-    this.engine.stop('ปิดหน้าต่าง AutoSGS')
+    this.engine.stop(this.s().statusClosed)
     window.removeEventListener('resize', this.onWindowResizeBound)
     for (const doc of this.boundDocs) {
       doc.removeEventListener('focusin', this.onFocusInBound, true)
@@ -195,7 +200,8 @@ export class AutoSGSFloatingPanel {
       return
     }
 
-    const mode = MODE_SPECS[this.config.entryMode]
+    const s = this.s()
+    const mode = getLocalizedModeSpec(this.config.entryMode, this.config.language)
     const delayMs = getModeDelayMs(this.config, this.config.entryMode)
     const delaySec = (delayMs / 1000).toFixed(2)
 
@@ -206,56 +212,57 @@ export class AutoSGSFloatingPanel {
           <span id="headerTitleText">AutoSGS Web</span>
         </div>
         <div class="header-actions">
-          <button class="icon-btn" id="btnTheme" title="สลับธีม">☀️</button>
-          <button class="icon-btn" id="btnScale" title="ขนาดตัวอักษร">A</button>
-          <button class="icon-btn" id="btnSound" title="เปิด/ปิดเสียง">🔊</button>
-          <button class="icon-btn" id="btnMinimize" title="ย่อ/ขยายหน้าต่าง">—</button>
-          <button class="icon-btn" id="btnClose" title="ซ่อนหน้าต่าง">✕</button>
+          <button class="icon-btn" id="btnLang" title="${s.btnLangTitle}" style="font-weight:700">${s.btnLang}</button>
+          <button class="icon-btn" id="btnTheme" title="${s.btnThemeTitle}">☀️</button>
+          <button class="icon-btn" id="btnScale" title="${s.btnScaleTitle}">A</button>
+          <button class="icon-btn" id="btnSound" title="${s.btnSoundTitle}">🔊</button>
+          <button class="icon-btn" id="btnMinimize" title="${s.btnMinimizeTitle}">—</button>
+          <button class="icon-btn" id="btnClose" title="${s.btnCloseTitle}">✕</button>
         </div>
       </div>
       <div class="body">
         <div class="mode-grid">
-          <button class="mode-btn" data-mode="scores">📊 ผลการเรียน</button>
-          <button class="mode-btn" data-mode="characteristics">⭐ คุณลักษณะฯ (8)</button>
-          <button class="mode-btn" data-mode="reading_analysis">📖 การอ่านฯ (5)</button>
+          <button class="mode-btn" data-mode="scores">${s.modeScoresBtn}</button>
+          <button class="mode-btn" data-mode="characteristics">${s.modeCharBtn}</button>
+          <button class="mode-btn" data-mode="reading_analysis">${s.modeReadBtn}</button>
         </div>
         <div class="muted-text" id="modeDesc">${mode.desc}</div>
 
         <div class="section-card">
           <div class="row-between">
-            <button class="btn-primary" id="btnReadClipboard">📋 อ่านคลิปบอร์ด</button>
-            <button class="btn-secondary" id="btnTogglePreview">👁️ พรีวิว</button>
+            <button class="btn-primary" id="btnReadClipboard">${s.btnReadClip}</button>
+            <button class="btn-secondary" id="btnTogglePreview">${s.btnPreview}</button>
           </div>
-          <textarea class="paste-box" id="pasteBox" placeholder="หรือคลิกที่นี่แล้วกด Ctrl+V เพื่อวางคะแนนจาก Excel / NewTEA"></textarea>
-          <div class="summary-text" id="matrixSummary">${summarizeMatrix(this.matrix)}</div>
+          <textarea class="paste-box" id="pasteBox" placeholder="${s.pastePlaceholder}"></textarea>
+          <div class="summary-text" id="matrixSummary">${summarizeMatrix(this.matrix, this.config.language)}</div>
           <div class="warn-banner" id="colWarning" style="display:none"></div>
           <div class="preview-wrap" id="previewWrap" style="display:none"></div>
         </div>
 
-        <div class="target-pill" id="targetPill">🎯 กรุณาคลิกช่องแรกบนหน้าเว็บ SGS</div>
+        <div class="target-pill" id="targetPill">${s.targetDefault}</div>
 
         <div class="section-card">
           <div class="row-between">
-            <span class="summary-text">⏱ ความเร็วต่อช่อง</span>
+            <span class="summary-text" id="speedLabel">${s.speedLabel}</span>
             <span class="summary-text" id="delayLabel">${delaySec}s ${delayMs <= 20 ? '⚡ Turbo' : ''}</span>
           </div>
           <input class="slider" id="delaySlider" type="range" min="10" max="500" step="10" value="${delayMs}">
           <label class="tablet-toggle">
             <input type="checkbox" id="chkTabletMode" ${this.preventKeyboardPopup ? 'checked' : ''}>
-            <span>📱 โหมดแท็บเล็ต (ไม่เด้งแป้นพิมพ์)</span>
+            <span id="tabletModeText">${s.tabletMode}</span>
           </label>
         </div>
 
         <div class="action-grid" id="actionRow">
-          <button class="btn-primary" id="btnStartNow">▶ เริ่มกรอกทันที</button>
-          <button class="btn-secondary" id="btnStartCountdown">⏱ นับถอยหลัง ${this.config.countdownSeconds} วิ</button>
+          <button class="btn-primary" id="btnStartNow">${s.btnStartNow}</button>
+          <button class="btn-secondary" id="btnStartCountdown">${s.btnCountdown(this.config.countdownSeconds)}</button>
         </div>
-        <button class="btn-danger" id="btnEmergencyStop" style="display:none">🛑 หยุดฉุกเฉิน (ESC)</button>
+        <button class="btn-danger" id="btnEmergencyStop" style="display:none">${s.btnStop}</button>
 
         <div class="progress-wrap">
           <div class="progress-bar" id="progressBar"></div>
         </div>
-        <div class="status-line" id="statusLine">พร้อมใช้งาน (กด ${this.config.startHotkey} เพื่อเริ่ม / ESC เพื่อหยุด)</div>
+        <div class="status-line" id="statusLine">${s.statusReady(this.config.startHotkey)}</div>
 
         <div class="warn-banner" id="saveReminder" style="display:none"></div>
       </div>
@@ -274,6 +281,12 @@ export class AutoSGSFloatingPanel {
     const tabletChk = this.q<HTMLInputElement>('#chkTabletMode')
     tabletChk?.addEventListener('change', () => {
       this.preventKeyboardPopup = Boolean(tabletChk.checked)
+    })
+
+    this.q('#btnLang')?.addEventListener('click', () => {
+      this.config.language = this.config.language === 'th' ? 'en' : 'th'
+      this.applyLanguage()
+      void saveConfig(this.storage, this.config)
     })
 
     this.q('#btnTheme')?.addEventListener('click', () => {
@@ -346,9 +359,68 @@ export class AutoSGSFloatingPanel {
     })
 
     this.q('#btnEmergencyStop')?.addEventListener('click', () => {
-      this.engine.stop('หยุดฉุกเฉินโดยผู้ใช้')
+      this.engine.stop(this.s().statusStopUser)
       playStopTone(this.config.soundEnabled)
     })
+  }
+
+  private applyLanguage(): void {
+    const s = this.s()
+    const setText = (sel: string, text: string): void => {
+      const el = this.q(sel)
+      if (el) {
+        el.textContent = text
+      }
+    }
+    const setTitle = (sel: string, title: string): void => {
+      const el = this.q(sel)
+      if (el) {
+        el.title = title
+      }
+    }
+
+    setText('#btnLang', s.btnLang)
+    setTitle('#btnLang', s.btnLangTitle)
+    setTitle('#btnTheme', s.btnThemeTitle)
+    setTitle('#btnScale', s.btnScaleTitle)
+    setTitle('#btnSound', s.btnSoundTitle)
+    setTitle('#btnMinimize', s.btnMinimizeTitle)
+    setTitle('#btnClose', s.btnCloseTitle)
+
+    setText('.mode-btn[data-mode="scores"]', s.modeScoresBtn)
+    setText('.mode-btn[data-mode="characteristics"]', s.modeCharBtn)
+    setText('.mode-btn[data-mode="reading_analysis"]', s.modeReadBtn)
+
+    setText('#btnReadClipboard', s.btnReadClip)
+    setText('#btnTogglePreview', s.btnPreview)
+    const pasteBox = this.q<HTMLTextAreaElement>('#pasteBox')
+    if (pasteBox) {
+      pasteBox.placeholder = s.pastePlaceholder
+    }
+    setText('#matrixSummary', summarizeMatrix(this.matrix, this.config.language))
+    setText('#speedLabel', s.speedLabel)
+    setText('#tabletModeText', s.tabletMode)
+    setText('#btnStartNow', s.btnStartNow)
+    setText('#btnStartCountdown', s.btnCountdown(this.config.countdownSeconds))
+    setText('#btnEmergencyStop', s.btnStop)
+
+    if (!this.engine.isRunning) {
+      setText('#statusLine', s.statusReady(this.config.startHotkey))
+      const statusEl = this.q('#statusLine')
+      if (statusEl) {
+        statusEl.className = 'status-line'
+      }
+    }
+
+    const banner = this.q('#saveReminder')
+    if (banner && banner.style.display !== 'none') {
+      this.showSaveReminderIfNeeded()
+    }
+
+    this.syncModeUI()
+    this.syncMinimizeUI()
+    this.updateTargetLabel()
+    this.renderPreview()
   }
 
   private applyThemeAndScale(): void {
@@ -376,7 +448,7 @@ export class AutoSGSFloatingPanel {
   }
 
   private syncModeUI(): void {
-    const spec = MODE_SPECS[this.config.entryMode]
+    const spec = getLocalizedModeSpec(this.config.entryMode, this.config.language)
     const btns = this.shadow?.querySelectorAll<HTMLButtonElement>('.mode-btn') ?? []
     btns.forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.mode === this.config.entryMode)
@@ -402,20 +474,21 @@ export class AutoSGSFloatingPanel {
   }
 
   private async readFromClipboard(): Promise<void> {
+    const s = this.s()
     try {
       if (!navigator.clipboard?.readText) {
-        this.setStatus('เบราว์เซอร์ไม่รองรับการอ่านอัตโนมัติ กรุณาวาง Ctrl+V ในช่องด้านล่าง', 'err')
+        this.setStatus(s.statusClipUnsupported, 'err')
         this.q<HTMLTextAreaElement>('#pasteBox')?.focus()
         return
       }
       const text = await navigator.clipboard.readText()
       if (!text.trim()) {
-        this.setStatus('คลิปบอร์ดว่างเปล่า กรุณาคัดลอกคะแนนจาก Excel ก่อน', 'err')
+        this.setStatus(s.statusClipEmpty, 'err')
         return
       }
       this.loadMatrixText(text)
     } catch {
-      this.setStatus('ไม่ได้รับสิทธิ์อ่านคลิปบอร์ด กรุณากด Ctrl+V ในช่องวางแทน', 'err')
+      this.setStatus(s.statusClipDenied, 'err')
       this.q<HTMLTextAreaElement>('#pasteBox')?.focus()
     }
   }
@@ -428,13 +501,23 @@ export class AutoSGSFloatingPanel {
     if (!payload || !payload.tsv || payload.tsv === this.matrix.rawText) {
       return
     }
+    if (
+      (payload.language === 'th' || payload.language === 'en') &&
+      payload.language !== this.config.language
+    ) {
+      this.config.language = payload.language
+      this.applyLanguage()
+      void saveConfig(this.storage, this.config)
+    }
+    const s = this.s()
     const roomPart = payload.roomLabel ? ` ${payload.roomLabel}` : ''
-    const countPart = payload.studentCount ? ` (${payload.studentCount} คน)` : ''
-    this.loadMatrixText(payload.tsv, `🔗 รับข้อมูลจาก NewTEA อัตโนมัติ${roomPart}${countPart}`)
+    const countPart = payload.studentCount ? s.studentUnit(payload.studentCount) : ''
+    this.loadMatrixText(payload.tsv, s.statusHandoffNewTea(roomPart, countPart))
   }
 
   private loadMatrixText(text: string, customStatus?: string): void {
     this.matrix = parseTsv(text)
+    const s = this.s()
 
     if (this.matrix.source === 'NewTEA' && this.matrix.detectedMode) {
       if (this.config.entryMode !== this.matrix.detectedMode) {
@@ -446,7 +529,7 @@ export class AutoSGSFloatingPanel {
 
     const summaryEl = this.q('#matrixSummary')
     if (summaryEl) {
-      summaryEl.textContent = summarizeMatrix(this.matrix)
+      summaryEl.textContent = summarizeMatrix(this.matrix, this.config.language)
     }
     this.syncMinimizeUI()
     this.updateColumnValidation()
@@ -456,16 +539,16 @@ export class AutoSGSFloatingPanel {
       if (customStatus) {
         this.setStatus(customStatus, 'ok')
       } else if (this.matrix.source === 'NewTEA' && this.matrix.detectedMode) {
-        const modeLabel = MODE_SPECS[this.matrix.detectedMode].label
-        this.setStatus(
-          `✨ ตรวจพบข้อมูลจาก NewTEA → สลับเป็นโหมด "${modeLabel}" อัตโนมัติ (${this.matrix.totalRows} แถว)`,
-          'ok',
-        )
+        const modeLabel = getLocalizedModeSpec(
+          this.matrix.detectedMode,
+          this.config.language,
+        ).label
+        this.setStatus(s.statusAutoNewTea(modeLabel, this.matrix.totalRows), 'ok')
       } else {
-        this.setStatus(`โหลดข้อมูลสำเร็จ (${this.matrix.totalRows} แถว)`, 'ok')
+        this.setStatus(s.statusLoaded(this.matrix.totalRows), 'ok')
       }
     } else {
-      this.setStatus('ไม่พบข้อมูลคะแนนที่อ่านได้', 'err')
+      this.setStatus(s.statusNoReadableData, 'err')
     }
   }
 
@@ -474,7 +557,11 @@ export class AutoSGSFloatingPanel {
     if (!warnEl) {
       return
     }
-    const result = validateMatrixColumns(this.matrix, this.config.entryMode)
+    const result = validateMatrixColumns(
+      this.matrix,
+      this.config.entryMode,
+      this.config.language,
+    )
     if (!result.valid && result.warningMessage) {
       warnEl.textContent = result.warningMessage
       warnEl.style.display = 'block'
@@ -492,11 +579,12 @@ export class AutoSGSFloatingPanel {
       wrap.style.display = 'none'
       return
     }
+    const s = this.s()
     wrap.style.display = 'block'
     const rows = this.matrix.rows.slice(0, MAX_PREVIEW_ROWS)
     let html = '<table class="preview-table"><thead><tr><th>#</th>'
     for (let c = 0; c < this.matrix.totalColumns; c += 1) {
-      html += `<th>ช.${c + 1}</th>`
+      html += `<th>${s.previewColPrefix}${c + 1}</th>`
     }
     html += '</tr></thead><tbody>'
     rows.forEach((row, idx) => {
@@ -512,7 +600,7 @@ export class AutoSGSFloatingPanel {
     })
     html += '</tbody></table>'
     if (this.matrix.totalRows > MAX_PREVIEW_ROWS) {
-      html += `<div class="muted-text" style="padding:4px 6px">แสดง ${MAX_PREVIEW_ROWS} จากทั้งหมด ${this.matrix.totalRows} แถว</div>`
+      html += `<div class="muted-text" style="padding:4px 6px">${s.previewMore(MAX_PREVIEW_ROWS, this.matrix.totalRows)}</div>`
     }
     wrap.innerHTML = html
   }
@@ -522,14 +610,15 @@ export class AutoSGSFloatingPanel {
     if (!pill) {
       return
     }
+    const s = this.s()
     if (!this.lastFocusedEl || !this.lastFocusedEl.isConnected) {
-      pill.textContent = '🎯 กรุณาคลิกช่องแรกบนหน้าเว็บ SGS'
+      pill.textContent = s.targetDefault
       return
     }
     const nameAttr = this.lastFocusedEl.getAttribute('name')
     const idPart = this.lastFocusedEl.id ? `#${this.lastFocusedEl.id}` : nameAttr || 'input'
-    const frameTag = this.lastFocusedDoc && this.lastFocusedDoc !== document ? ' (ใน frame)' : ''
-    pill.textContent = `🎯 ช่องเริ่มต้น: ${idPart}${frameTag}`
+    const inFrame = Boolean(this.lastFocusedDoc && this.lastFocusedDoc !== document)
+    pill.textContent = s.targetSelected(idPart, inFrame)
   }
 
   private setRunningUI(running: boolean): void {
@@ -560,7 +649,7 @@ export class AutoSGSFloatingPanel {
   }
 
   private showSaveReminderIfNeeded(): void {
-    const spec = MODE_SPECS[this.config.entryMode]
+    const spec = getLocalizedModeSpec(this.config.entryMode, this.config.language)
     const banner = this.q('#saveReminder')
     if (!banner) {
       return
@@ -586,18 +675,19 @@ export class AutoSGSFloatingPanel {
     }
     this.attachDocumentListeners()
     this.hideSaveReminder()
+    const s = this.s()
 
     if (this.matrix.isEmpty) {
-      this.setStatus('กรุณาอ่านคลิปบอร์ดหรือวางคะแนนก่อนเริ่ม', 'err')
+      this.setStatus(s.statusNoData, 'err')
       return
     }
 
     if (!this.lastFocusedEl || !this.lastFocusedEl.isConnected || !this.lastFocusedDoc) {
-      this.setStatus('กรุณาคลิกเลือกช่องคะแนนแรกในหน้าเว็บ SGS ก่อน', 'err')
+      this.setStatus(s.statusNoTarget, 'err')
       return
     }
 
-    const spec = MODE_SPECS[this.config.entryMode]
+    const spec = getLocalizedModeSpec(this.config.entryMode, this.config.language)
     const delayMs = getModeDelayMs(this.config, this.config.entryMode)
 
     this.setRunningUI(true)
@@ -611,14 +701,15 @@ export class AutoSGSFloatingPanel {
       countdownSeconds: withCountdown ? this.config.countdownSeconds : 0,
       extraRowEndTabs: spec.extraRowEndTabs,
       preventKeyboardPopup: this.preventKeyboardPopup,
+      language: this.config.language,
       onCountdown: (sec) => {
         playCountdownBeep(this.config.soundEnabled)
-        this.setStatus(`กำลังเริ่มใน ${sec} วินาที... คลิกช่องแรกค้างไว้`)
+        this.setStatus(s.statusCountdown(sec))
       },
       onProgress: (p) => {
         const pct = (p.cellIndex / p.totalCells) * 100
         this.setProgress(pct)
-        this.setStatus(`กำลังกรอกแถวที่ ${p.row}/${p.totalRows} (ช่อง ${p.cellIndex}/${p.totalCells})`)
+        this.setStatus(s.statusProgress(p.row, p.totalRows, p.cellIndex, p.totalCells))
       },
       onWarning: (msg) => {
         this.setStatus(msg, 'err')
@@ -631,7 +722,7 @@ export class AutoSGSFloatingPanel {
         this.setRunningUI(false)
         this.setProgress(100)
         playSuccessChime(this.config.soundEnabled)
-        this.setStatus(`✅ กรอกเสร็จสมบูรณ์ ${total} ช่อง!`, 'ok')
+        this.setStatus(s.statusFinished(total), 'ok')
         this.showSaveReminderIfNeeded()
       },
     })
@@ -656,7 +747,7 @@ export class AutoSGSFloatingPanel {
     if (titleEl) {
       titleEl.textContent =
         this.isMinimized && !this.matrix.isEmpty
-          ? `AutoSGS (${this.matrix.totalRows} แถว)`
+          ? this.s().minimizedTitle(this.matrix.totalRows)
           : 'AutoSGS Web'
     }
   }

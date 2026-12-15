@@ -15,11 +15,13 @@ from autosgs.core.config_manager import (
     load_config,
     save_config,
     get_scaling_factor,
-    MODE_SPECS,
-    DISPLAY_TO_MODE,
-    MODE_TO_DISPLAY,
     get_mode_delay,
     set_mode_delay,
+)
+from autosgs.core.i18n import (
+    get_mode_specs,
+    normalize_language,
+    t,
 )
 from autosgs.core.clipboard_parser import (
     ScoreMatrix,
@@ -55,7 +57,8 @@ class AutoSGSApp(ctk.CTk):
         ctk.set_widget_scaling(self.current_scaling)
 
         # Window settings
-        self.title("NOGiTTiS : AutoSGS v1.1.3 - ระบบช่วยพิมพ์คะแนน")
+        self.config.language = normalize_language(getattr(self.config, "language", "th"))
+        self.title(t("window_title", self.config.language))
         self.geometry(f"{self.WINDOW_WIDTH}x{self.COMPACT_HEIGHT}")
         self.minsize(self.WINDOW_WIDTH, self.COMPACT_HEIGHT)
         self.attributes("-topmost", self.config.always_on_top)
@@ -109,9 +112,9 @@ class AutoSGSApp(ctk.CTk):
         title_lbl.pack(side="left")
 
         # Settings button - prominent dark color
-        btn_settings = ctk.CTkButton(
+        self.btn_settings = ctk.CTkButton(
             top_bar,
-            text="⚙️ ตั้งค่า",
+            text=t("btn_settings", self._lang()),
             width=80,
             height=32,
             fg_color=("#2c3e50", "#1a252f"),
@@ -120,13 +123,27 @@ class AutoSGSApp(ctk.CTk):
             font=get_ui_font(size=13, weight="bold"),
             command=self._open_settings,
         )
-        btn_settings.pack(side="right")
+        self.btn_settings.pack(side="right")
+
+        # Quick Language toggle button
+        self.btn_lang = ctk.CTkButton(
+            top_bar,
+            text=t("lang_btn", self._lang()),
+            width=64,
+            height=32,
+            fg_color=("gray82", "#333333"),
+            hover_color=("gray72", "#444444"),
+            text_color=("black", "white"),
+            font=get_ui_font(size=12, weight="bold"),
+            command=self._toggle_language,
+        )
+        self.btn_lang.pack(side="right", padx=(0, 6))
 
         # Always on top switch
         self.topmost_var = ctk.BooleanVar(value=self.config.always_on_top)
         self.topmost_switch = ctk.CTkSwitch(
             top_bar,
-            text="อยู่บนสุด",
+            text=t("topmost_switch", self._lang()),
             variable=self.topmost_var,
             font=get_ui_font(size=13),
             command=self._toggle_always_on_top,
@@ -138,26 +155,27 @@ class AutoSGSApp(ctk.CTk):
         mode_frame = ctk.CTkFrame(self, fg_color="transparent")
         mode_frame.pack(fill="x", padx=16, pady=(0, 4))
 
-        mode_lbl = ctk.CTkLabel(
+        self.mode_lbl = ctk.CTkLabel(
             mode_frame,
-            text="โหมด:",
+            text=t("mode_label", self._lang()),
             font=get_ui_font(size=13, weight="bold"),
         )
-        mode_lbl.pack(side="left", padx=(0, 8))
+        self.mode_lbl.pack(side="left", padx=(0, 8))
 
+        specs = get_mode_specs(self._lang())
         self.mode_segmented = ctk.CTkSegmentedButton(
             mode_frame,
             values=[
-                MODE_SPECS["scores"]["display_name"],
-                MODE_SPECS["characteristics"]["display_name"],
-                MODE_SPECS["reading_analysis"]["display_name"],
+                specs["scores"]["display_name"],
+                specs["characteristics"]["display_name"],
+                specs["reading_analysis"]["display_name"],
             ],
             command=self._on_mode_change,
             font=get_ui_font(size=12, weight="bold"),
             height=32,
         )
         self.mode_segmented.pack(side="left", fill="x", expand=True)
-        current_display = MODE_TO_DISPLAY.get(self.config.entry_mode, MODE_SPECS["scores"]["display_name"])
+        current_display = specs.get(self.config.entry_mode, specs["scores"])["display_name"]
         self.mode_segmented.set(current_display)
 
         # 3. Status Badge & Info
@@ -166,7 +184,7 @@ class AutoSGSApp(ctk.CTk):
 
         self.status_lbl = ctk.CTkLabel(
             self.status_frame,
-            text="🟢 พร้อมทำงาน (กด F2 หรือปุ่มเริ่ม)",
+            text=t("status_ready", self._lang(), hotkey=self.config.start_hotkey),
             font=get_ui_font(size=15, weight="bold"),
             text_color=("#27ae60", "#2ecc71"),
         )
@@ -174,7 +192,7 @@ class AutoSGSApp(ctk.CTk):
 
         self.progress_detail_lbl = ctk.CTkLabel(
             self.status_frame,
-            text="รอข้อมูลจาก Clipboard",
+            text=t("status_waiting_clip", self._lang()),
             font=get_ui_font(size=13),
             text_color="gray",
         )
@@ -197,7 +215,7 @@ class AutoSGSApp(ctk.CTk):
 
         self.reminder_lbl = ctk.CTkLabel(
             self.reminder_frame,
-            text="💾 อย่าลืมกดปุ่ม \"บันทึก\" ในระบบ SGS ด้วยนะครับ!",
+            text=t("reminder_msg", self._lang()),
             font=get_ui_font(size=13, weight="bold"),
             text_color=("#92400e", "#fbbf24"),
         )
@@ -219,7 +237,7 @@ class AutoSGSApp(ctk.CTk):
         # 3. Main Action Controls (Start / Stop Button)
         self.btn_action = ctk.CTkButton(
             self,
-            text=f"▶ เริ่มพิมพ์ ({self.config.countdown_seconds}s) หรือกด {self.config.start_hotkey}",
+            text=t("btn_start", self._lang(), sec=self.config.countdown_seconds, hotkey=self.config.start_hotkey),
             font=get_ui_font(size=16, weight="bold"),
             height=46,
             fg_color="#2980b9",
@@ -255,7 +273,7 @@ class AutoSGSApp(ctk.CTk):
 
         self.btn_toggle_preview = ctk.CTkButton(
             preview_header_frame,
-            text="▼ ดูตัวอย่างข้อมูลในคลิปบอร์ด (Preview)",
+            text=t("btn_preview_show", self._lang()),
             font=get_ui_font(size=13, weight="bold"),
             fg_color=("gray85", "#333333"),
             hover_color=("gray75", "#444444"),
@@ -284,7 +302,7 @@ class AutoSGSApp(ctk.CTk):
 
         self.preview_summary_lbl = ctk.CTkLabel(
             self.preview_panel,
-            text="คลิปบอร์ด: ยังไม่มีข้อมูล",
+            text=t("matrix_empty", self._lang()),
             font=get_ui_font(size=13, weight="bold"),
             text_color=("#1f538d", "#3b8ed0"),
         )
@@ -298,6 +316,47 @@ class AutoSGSApp(ctk.CTk):
         )
         self.preview_text.pack(fill="both", expand=True, padx=10, pady=(4, 10))
 
+    def _lang(self) -> str:
+        return normalize_language(getattr(self.config, "language", "th"))
+
+    def _toggle_language(self):
+        self.config.language = "en" if self._lang() == "th" else "th"
+        save_config(self.config)
+        self._apply_language()
+
+    def _apply_language(self):
+        lang = self._lang()
+        specs = get_mode_specs(lang)
+        self.title(t("window_title", lang))
+        self.btn_lang.configure(text=t("lang_btn", lang))
+        self.btn_settings.configure(text=t("btn_settings", lang))
+        self.topmost_switch.configure(text=t("topmost_switch", lang))
+        self.mode_lbl.configure(text=t("mode_label", lang))
+        self.mode_segmented.configure(
+            values=[
+                specs["scores"]["display_name"],
+                specs["characteristics"]["display_name"],
+                specs["reading_analysis"]["display_name"],
+            ]
+        )
+        self.mode_segmented.set(specs.get(self.config.entry_mode, specs["scores"])["display_name"])
+        self.reminder_lbl.configure(text=t("reminder_msg", lang))
+        if not self.engine.is_running:
+            self.btn_action.configure(
+                text=t("btn_start", lang, sec=self.config.countdown_seconds, hotkey=self.config.start_hotkey)
+            )
+            self.status_lbl.configure(
+                text=t("status_ready", lang, hotkey=self.config.start_hotkey),
+                text_color=("#27ae60", "#2ecc71"),
+            )
+        else:
+            self.btn_action.configure(text=t("btn_stop", lang))
+        self.btn_toggle_preview.configure(
+            text=t("btn_preview_hide", lang) if self.is_expanded else t("btn_preview_show", lang)
+        )
+        self._update_delay_ui()
+        self.refresh_clipboard(show_notice=False)
+
     def _toggle_always_on_top(self):
         self.config.always_on_top = self.topmost_var.get()
         self.attributes("-topmost", self.config.always_on_top)
@@ -305,24 +364,28 @@ class AutoSGSApp(ctk.CTk):
 
     def _update_delay_ui(self):
         """Updates slider position and label text according to the current mode's delay setting."""
+        lang = self._lang()
         current_delay = get_mode_delay(self.config, self.config.entry_mode)
         self.delay_slider.set(current_delay)
-        speed_tag = " ⚡ ความเร็วสูงสุด" if current_delay <= 0.02 else ""
+        speed_tag = t("delay_turbo_tag", lang) if current_delay <= 0.02 else ""
         self.delay_lbl.configure(
-            text=f"⏱ ความเร็วหน่วงเวลา: {current_delay:.2f} วินาที ({int(current_delay * 1000)} ms){speed_tag}"
+            text=t("delay_label", lang, sec=current_delay, ms=int(current_delay * 1000), tag=speed_tag)
         )
 
     def _on_delay_change(self, value: float):
+        lang = self._lang()
         val = round(value, 2)
         set_mode_delay(self.config, self.config.entry_mode, val)
-        speed_tag = " ⚡ ความเร็วสูงสุด" if val <= 0.02 else ""
+        speed_tag = t("delay_turbo_tag", lang) if val <= 0.02 else ""
         self.delay_lbl.configure(
-            text=f"⏱ ความเร็วหน่วงเวลา: {val:.2f} วินาที ({int(val * 1000)} ms){speed_tag}"
+            text=t("delay_label", lang, sec=val, ms=int(val * 1000), tag=speed_tag)
         )
         save_config(self.config)
 
     def _on_mode_change(self, selected_display: str):
-        mode_key = DISPLAY_TO_MODE.get(selected_display, "scores")
+        specs = get_mode_specs(self._lang())
+        display_to_mode = {v["display_name"]: k for k, v in specs.items()}
+        mode_key = display_to_mode.get(selected_display, "scores")
         self.config.entry_mode = mode_key
         save_config(self.config)
         self._hide_save_reminder()
@@ -341,14 +404,15 @@ class AutoSGSApp(ctk.CTk):
         self.reminder_frame.pack_forget()
 
     def _toggle_preview(self):
+        lang = self._lang()
         self.is_expanded = not self.is_expanded
         if self.is_expanded:
-            self.btn_toggle_preview.configure(text="▲ ซ่อนตัวอย่างข้อมูล (Hide Preview)")
+            self.btn_toggle_preview.configure(text=t("btn_preview_hide", lang))
             self.geometry(f"{self.WINDOW_WIDTH}x{self.EXPANDED_HEIGHT}")
             self.preview_panel.pack(fill="both", expand=True, padx=16, pady=(4, 12))
             self._render_preview()
         else:
-            self.btn_toggle_preview.configure(text="▼ ดูตัวอย่างข้อมูลในคลิปบอร์ด (Preview)")
+            self.btn_toggle_preview.configure(text=t("btn_preview_show", lang))
             self.preview_panel.pack_forget()
             self.geometry(f"{self.WINDOW_WIDTH}x{self.COMPACT_HEIGHT}")
 
@@ -376,72 +440,89 @@ class AutoSGSApp(ctk.CTk):
                 pass
 
     def refresh_clipboard(self, show_notice: bool = False):
+        lang = self._lang()
         raw_text = get_clipboard_text()
         self._last_clipboard_text = raw_text
         self.matrix = parse_tsv(raw_text)
 
-        mode_spec = MODE_SPECS.get(self.config.entry_mode, MODE_SPECS["scores"])
+        specs = get_mode_specs(lang)
+        mode_spec = specs.get(self.config.entry_mode, specs["scores"])
         expected_cols = mode_spec["expected_cols"]
 
         if self.matrix.is_empty:
-            msg = f"รอข้อมูลจากคลิปบอร์ด (โหมด: {mode_spec['label']})"
-            self.progress_detail_lbl.configure(text=msg)
-            self.preview_summary_lbl.configure(text=f"คลิปบอร์ด: ยังไม่มีข้อมูล (โหมด: {mode_spec['label']})")
+            self.progress_detail_lbl.configure(text=t("progress_waiting_mode", lang, mode=mode_spec["label"]))
+            self.preview_summary_lbl.configure(text=t("preview_summary_empty", lang, mode=mode_spec["label"]))
         else:
             col_warning = ""
             if expected_cols is not None and self.matrix.total_columns != expected_cols:
-                col_warning = f" ⚠️ (แนะนำ {expected_cols} ช่อง)"
+                col_warning = t("col_warning", lang, expected=expected_cols)
 
-            info = f"โหมด: {mode_spec['label']} | ตรวจพบ: {self.matrix.total_rows} คน × {self.matrix.total_columns} ช่อง{col_warning}"
+            info = t(
+                "clipboard_info",
+                lang,
+                mode=mode_spec["label"],
+                rows=self.matrix.total_rows,
+                cols=self.matrix.total_columns,
+                warn=col_warning,
+            )
             self.progress_detail_lbl.configure(text=info)
-            self.preview_summary_lbl.configure(text=f"📊 {info} (เว้นว่าง {self.matrix.empty_cells_count} ช่อง)")
+            self.preview_summary_lbl.configure(
+                text=t("preview_summary_data", lang, info=info, empty=self.matrix.empty_cells_count)
+            )
 
         if self.is_expanded:
             self._render_preview()
 
         if show_notice and not self.matrix.is_empty and not self.engine.is_running:
             self._set_status(
-                "🟢 พร้อมทำงาน (อัปเดตข้อมูลอัตโนมัติ)",
-                f"ตรวจพบข้อมูล {self.matrix.total_rows} คน × {self.matrix.total_columns} ช่อง",
+                t("status_ready_auto", lang),
+                t("found_data_detail", lang, rows=self.matrix.total_rows, cols=self.matrix.total_columns),
                 "#27ae60",
             )
 
     def _render_preview(self):
+        lang = self._lang()
         self.preview_text.configure(state="normal")
         self.preview_text.delete("1.0", "end")
 
-        mode_spec = MODE_SPECS.get(self.config.entry_mode, MODE_SPECS["scores"])
+        specs = get_mode_specs(lang)
+        mode_spec = specs.get(self.config.entry_mode, specs["scores"])
 
         if self.matrix.is_empty:
             self.preview_text.insert(
                 "1.0",
-                f"📌 โหมดปัจจุบัน: {mode_spec['label']}\n{mode_spec['desc']}\n\n"
-                "ยังไม่มีข้อมูลในคลิปบอร์ด\n\nคำแนะนำ:\n"
-                "1. ไปที่ Excel หรือ Google Sheets\n"
-                "2. ลากคลุมคะแนนที่ต้องการ (1 คอลัมน์ หรือหลายคอลัมน์)\n"
-                "3. กด Ctrl+C เพื่อคัดลอก\n"
-                "4. กดปุ่ม 🔄 รีเฟรช หรือสลับกลับมาที่โปรแกรม"
+                t("preview_empty_body", lang, mode=mode_spec["label"], desc=mode_spec["desc"]),
             )
         else:
-            extra_info = f" | ท้ายแถว: Tab เพิ่ม {mode_spec['extra_row_end_tabs']} ครั้ง" if mode_spec['extra_row_end_tabs'] > 0 else ""
-            self.preview_text.insert("1.0", f"โหมด: {mode_spec['label']} ({mode_spec['desc']}){extra_info}\n\n")
+            extra_info = (
+                t("preview_extra_tabs", lang, tabs=mode_spec["extra_row_end_tabs"])
+                if mode_spec["extra_row_end_tabs"] > 0
+                else ""
+            )
+            self.preview_text.insert(
+                "1.0",
+                t("preview_header_mode", lang, mode=mode_spec["label"], desc=mode_spec["desc"], extra=extra_info),
+            )
 
             # Header
-            header = f"{'คนที่':<6}"
+            header = f"{t('preview_col_row', lang):<6}"
+            col_prefix = t("preview_col_prefix", lang)
             for c in range(self.matrix.total_columns):
-                header += f"| {'ช่อง ' + str(c + 1):<10}"
-            if mode_spec['extra_row_end_tabs'] > 0:
+                header += f"| {col_prefix + str(c + 1):<10}"
+            if mode_spec["extra_row_end_tabs"] > 0:
                 header += f"| {'+Tab x ' + str(mode_spec['extra_row_end_tabs']):<12}"
             self.preview_text.insert("end", header + "\n" + "-" * len(header) + "\n")
 
             # Data rows
+            blank_lbl = t("preview_blank_cell", lang)
+            next_lbl = t("preview_next_student", lang)
             for idx, row in enumerate(self.matrix.rows, start=1):
                 line = f"{idx:<6}"
                 for cell in row:
-                    val = cell if cell != "" else "(ว่าง)"
+                    val = cell if cell != "" else blank_lbl
                     line += f"| {val:<10}"
-                if mode_spec['extra_row_end_tabs'] > 0:
-                    line += f"| {'ข้ามคนถัดไป':<12}"
+                if mode_spec["extra_row_end_tabs"] > 0:
+                    line += f"| {next_lbl:<12}"
                 self.preview_text.insert("end", line + "\n")
 
         self.preview_text.configure(state="disabled")
@@ -462,24 +543,16 @@ class AutoSGSApp(ctk.CTk):
             self.current_scaling = new_scale
             ctk.set_widget_scaling(new_scale)
 
-        # Update mode if changed
-        current_display = MODE_TO_DISPLAY.get(self.config.entry_mode, MODE_SPECS["scores"]["display_name"])
-        self.mode_segmented.set(current_display)
-        self._update_delay_ui()
-
-        # Update controls
-        self.btn_action.configure(
-            text=f"▶ เริ่มพิมพ์ ({self.config.countdown_seconds}s) หรือกด {self.config.start_hotkey}"
-        )
         self.hotkey_manager.update_start_hotkey(self.config.start_hotkey)
         self.attributes("-topmost", self.config.always_on_top)
         self.topmost_var.set(self.config.always_on_top)
+        self._apply_language()
 
     # ---------------- Automation Control ----------------
 
     def _on_action_button_click(self):
         if self.engine.is_running:
-            self._stop_typing("หยุดฉุกเฉินโดยผู้ใช้กดปุ่มในโปรแกรม")
+            self._stop_typing(t("stop_user_btn", self._lang()))
         else:
             self._start_countdown_typing()
 
@@ -489,15 +562,17 @@ class AutoSGSApp(ctk.CTk):
 
     def _handle_hotkey_stop(self):
         # Triggered from background hotkey listener (ESC)
-        self.after(0, lambda: self._stop_typing("หยุดฉุกเฉินโดยการกดปุ่ม ESC"))
+        self.after(0, lambda: self._stop_typing(t("stop_user_esc", self._lang())))
 
     def _start_countdown_typing(self):
+        lang = self._lang()
         self.refresh_clipboard(show_notice=False)
         if self.matrix.is_empty:
-            self._set_status("⚠️ ไม่มีข้อมูล", "กรุณา Ctrl+C ตารางคะแนนจาก Excel ก่อนเริ่มพิมพ์", "#e67e22")
+            self._set_status(t("status_no_data", lang), t("status_no_data_excel", lang), "#e67e22")
             return
 
-        mode_spec = MODE_SPECS.get(self.config.entry_mode, MODE_SPECS["scores"])
+        specs = get_mode_specs(lang)
+        mode_spec = specs.get(self.config.entry_mode, specs["scores"])
         extra_tabs = mode_spec["extra_row_end_tabs"]
         current_delay = get_mode_delay(self.config, self.config.entry_mode)
 
@@ -511,18 +586,21 @@ class AutoSGSApp(ctk.CTk):
             on_progress=lambda r, tr, c, tc, val: self.after(0, self._on_typing_progress, r, tr, c, tc, val),
             on_finished=lambda total: self.after(0, self._on_typing_finished, total),
             on_stopped=lambda reason: self.after(0, self._on_typing_stopped, reason),
+            language=lang,
         )
 
     def _start_hotkey_typing(self):
         if self.engine.is_running:
             return
 
+        lang = self._lang()
         self.refresh_clipboard(show_notice=False)
         if self.matrix.is_empty:
-            self._set_status("⚠️ ไม่มีข้อมูล", "ตรวจไม่พบข้อมูลในคลิปบอร์ด", "#e67e22")
+            self._set_status(t("status_no_data", lang), t("status_no_data_clip", lang), "#e67e22")
             return
 
-        mode_spec = MODE_SPECS.get(self.config.entry_mode, MODE_SPECS["scores"])
+        specs = get_mode_specs(lang)
+        mode_spec = specs.get(self.config.entry_mode, specs["scores"])
         extra_tabs = mode_spec["extra_row_end_tabs"]
         current_delay = get_mode_delay(self.config, self.config.entry_mode)
 
@@ -536,6 +614,7 @@ class AutoSGSApp(ctk.CTk):
             on_progress=lambda r, tr, c, tc, val: self.after(0, self._on_typing_progress, r, tr, c, tc, val),
             on_finished=lambda total: self.after(0, self._on_typing_finished, total),
             on_stopped=lambda reason: self.after(0, self._on_typing_stopped, reason),
+            language=lang,
         )
 
     def _stop_typing(self, reason: str):
@@ -545,62 +624,67 @@ class AutoSGSApp(ctk.CTk):
     def _prepare_ui_for_typing(self):
         self._hide_save_reminder()
         self.btn_action.configure(
-            text="⏹ หยุดฉุกเฉิน (ESC)",
+            text=t("btn_stop", self._lang()),
             fg_color="#c0392b",
             hover_color="#e74c3c",
         )
         self.progress_bar.set(0.0)
 
     def _on_countdown_tick(self, sec: int):
-        self._set_status(f"⏳ สลับไปคลิกช่องแรก! ({sec})", "กำลังนับถอยหลัง...", "#f39c12")
+        lang = self._lang()
+        self._set_status(t("status_countdown_title", lang, sec=sec), t("status_countdown_detail", lang), "#f39c12")
         play_countdown_beep(self.config.sound_enabled)
 
     def _on_typing_progress(self, row: int, total_rows: int, cell: int, total_cells: int, val: str):
+        lang = self._lang()
         ratio = cell / max(total_cells, 1)
         self.progress_bar.set(ratio)
-        val_display = val if val else "(ข้ามด้วย Tab)"
+        val_display = val if val else t("status_skip_tab", lang)
         self._set_status(
-            f"✍️ กำลังพิมพ์... คนที่ {row}/{total_rows}",
-            f"ช่องที่ {cell}/{total_cells} -> {val_display}",
+            t("status_typing_title", lang, row=row, total_rows=total_rows),
+            t("status_typing_detail", lang, cell=cell, total_cells=total_cells, val=val_display),
             "#2980b9",
         )
 
     def _on_typing_finished(self, total_cells: int):
+        lang = self._lang()
         self.progress_bar.set(1.0)
         self.btn_action.configure(
-            text=f"▶ เริ่มพิมพ์ ({self.config.countdown_seconds}s) หรือกด {self.config.start_hotkey}",
+            text=t("btn_start", lang, sec=self.config.countdown_seconds, hotkey=self.config.start_hotkey),
             fg_color="#2980b9",
             hover_color="#3498db",
         )
 
-        mode_spec = MODE_SPECS.get(self.config.entry_mode, MODE_SPECS["scores"])
+        specs = get_mode_specs(lang)
+        mode_spec = specs.get(self.config.entry_mode, specs["scores"])
         if mode_spec.get("show_save_reminder", False):
             self.reminder_lbl.configure(
-                text=mode_spec.get("reminder_message", "💾 กรุณากดปุ่ม \"บันทึก\" ในระบบ SGS ด้วยนะครับ!")
+                text=mode_spec.get("reminder_message", t("reminder_msg", lang))
             )
             self._show_save_reminder()
             self._set_status(
-                "🎉 พิมพ์เสร็จแล้ว! 💾 อย่าลืมกดบันทึกใน SGS",
-                f"กรอกคะแนนครบถ้วนแล้ว {total_cells} ช่อง 👉 กรุณากดปุ่มบันทึกในระบบ SGS",
+                t("status_finished_reminder_title", lang),
+                t("status_finished_reminder_detail", lang, total=total_cells),
                 "#d97706",
             )
         else:
             self._hide_save_reminder()
             self._set_status(
-                "🎉 พิมพ์คะแนนเสร็จสมบูรณ์!",
-                f"กรอกคะแนนเรียบร้อยแล้วทั้งหมด {total_cells} ช่อง",
+                t("status_finished_title", lang),
+                t("status_finished_detail", lang, total=total_cells),
                 "#27ae60",
             )
         play_success_sound(self.config.sound_enabled)
 
     def _on_typing_stopped(self, reason: str):
+        lang = self._lang()
         self.btn_action.configure(
-            text=f"▶ เริ่มพิมพ์ ({self.config.countdown_seconds}s) หรือกด {self.config.start_hotkey}",
+            text=t("btn_start", lang, sec=self.config.countdown_seconds, hotkey=self.config.start_hotkey),
             fg_color="#2980b9",
             hover_color="#3498db",
         )
         self._set_status(
-            "🛑 หยุดการพิมพ์แล้ว",
+            t("status_stopped_title", lang),
             reason,
             "#e74c3c",
         )

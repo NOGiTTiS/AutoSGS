@@ -1,4 +1,5 @@
-import type { FillOptions } from './types'
+import { getStrings } from './i18n'
+import type { FillOptions, LanguageCode } from './types'
 
 export const AUTOSGS_HOST_ID = 'autosgs-root-host'
 
@@ -221,7 +222,8 @@ function abortableSleep(ms: number, signal: AbortSignal): Promise<boolean> {
 export class DomFillerEngine {
   private _isRunning = false
   private _controller: AbortController | null = null
-  private _stopReason = 'หยุดฉุกเฉินโดยผู้ใช้ (ESC)'
+  private _lang: LanguageCode = 'th'
+  private _stopReason = getStrings('th').statusStopEsc
   private _highlightedEl: HTMLElement | null = null
   private _prevOutline = ''
 
@@ -244,8 +246,8 @@ export class DomFillerEngine {
     }
   }
 
-  stop(reason = 'หยุดฉุกเฉินโดยผู้ใช้ (ESC)'): void {
-    this._stopReason = reason
+  stop(reason?: string): void {
+    this._stopReason = reason ?? getStrings(this._lang).statusStopEsc
     this._controller?.abort()
   }
 
@@ -261,6 +263,7 @@ export class DomFillerEngine {
       delayMs,
       countdownSeconds,
       extraRowEndTabs,
+      language = 'th',
       onCountdown,
       onProgress,
       onFinished,
@@ -268,15 +271,19 @@ export class DomFillerEngine {
       onWarning,
     } = options
 
+    this._lang = language
+    const s = getStrings(language)
+    this._stopReason = s.statusStopEsc
+
     if (matrix.isEmpty) {
-      onStopped?.('ไม่พบข้อมูลที่จะกรอก')
+      onStopped?.(s.statusNoData)
       return false
     }
 
     const initialTabbables = getTabbableElements(targetDoc)
     const startIndex = initialTabbables.indexOf(startElement)
     if (startIndex < 0) {
-      onStopped?.('ไม่พบช่องเริ่มต้นในหน้าเว็บ กรุณาคลิกช่องแรกใหม่อีกครั้ง')
+      onStopped?.(s.statusNoStartEl)
       return false
     }
 
@@ -289,20 +296,20 @@ export class DomFillerEngine {
       if (countdownSeconds > 0) {
         for (let sec = countdownSeconds; sec > 0; sec -= 1) {
           if (signal.aborted) {
-            onStopped?.('ยกเลิกระหว่างนับถอยหลัง')
+            onStopped?.(s.statusCancelledCountdown)
             return false
           }
           onCountdown?.(sec)
           const ok = await abortableSleep(1000, signal)
           if (!ok) {
-            onStopped?.('ยกเลิกระหว่างนับถอยหลัง')
+            onStopped?.(s.statusCancelledCountdown)
             return false
           }
         }
       }
 
       if (signal.aborted) {
-        onStopped?.('ถูกหยุดก่อนเริ่มกรอก')
+        onStopped?.(s.statusStoppedBeforeStart)
         return false
       }
 
@@ -332,7 +339,7 @@ export class DomFillerEngine {
           const tabbables = getTabbableElements(targetDoc)
           const el = tabbables[cursor]
           if (!el) {
-            onWarning?.(`สิ้นสุดช่องกรอกในหน้าเว็บที่แถว ${r + 1} ช่อง ${c + 1}`)
+            onWarning?.(s.warnEndOfInputs(r + 1, c + 1))
             onFinished?.(cellCounter)
             return true
           }
@@ -355,7 +362,7 @@ export class DomFillerEngine {
               dispatchBlur(el)
             } else if (!warnedReadonly) {
               warnedReadonly = true
-              onWarning?.('พบช่องที่แก้ไขไม่ได้ (readonly/ปุ่ม) ข้ามอัตโนมัติ')
+              onWarning?.(s.warnReadonlySkipped)
             }
           } else {
             try {

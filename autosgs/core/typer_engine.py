@@ -11,6 +11,7 @@ from typing import Callable, Optional
 from pynput.keyboard import Controller, Key
 
 from autosgs.core.clipboard_parser import ScoreMatrix
+from autosgs.core.i18n import t
 
 
 def is_macos_accessibility_enabled() -> bool:
@@ -55,6 +56,7 @@ class TyperEngine:
         on_finished: Optional[Callable[[int], None]] = None,
         on_stopped: Optional[Callable[[str], None]] = None,
         on_error: Optional[Callable[[Exception], None]] = None,
+        language: str = "th",
     ) -> bool:
         """
         Starts typing on a background thread.
@@ -66,7 +68,7 @@ class TyperEngine:
 
         if matrix.is_empty:
             if on_stopped:
-                on_stopped("ไม่พบข้อมูลที่จะพิมพ์")
+                on_stopped(t("engine_no_data", language))
             return False
 
         self._stop_event.clear()
@@ -74,7 +76,7 @@ class TyperEngine:
 
         self._thread = threading.Thread(
             target=self._worker,
-            args=(matrix, delay, countdown, extra_row_end_tabs, on_countdown, on_progress, on_finished, on_stopped, on_error),
+            args=(matrix, delay, countdown, extra_row_end_tabs, language, on_countdown, on_progress, on_finished, on_stopped, on_error),
             name="AutoSGS-TyperThread",
             daemon=True,
         )
@@ -91,6 +93,7 @@ class TyperEngine:
         delay: float,
         countdown: int,
         extra_row_end_tabs: int,
+        language: str,
         on_countdown: Optional[Callable[[int], None]],
         on_progress: Optional[Callable[[int, int, int, int, str], None]],
         on_finished: Optional[Callable[[int], None]],
@@ -104,7 +107,7 @@ class TyperEngine:
                     if self._stop_event.is_set():
                         self._is_active = False
                         if on_stopped:
-                            on_stopped("ยกเลิกระหว่างนับถอยหลัง")
+                            on_stopped(t("engine_cancel_countdown", language))
                         return
 
                     if on_countdown:
@@ -115,14 +118,14 @@ class TyperEngine:
                         if self._stop_event.wait(timeout=0.05):
                             self._is_active = False
                             if on_stopped:
-                                on_stopped("ยกเลิกระหว่างนับถอยหลัง")
+                                on_stopped(t("engine_cancel_countdown", language))
                             return
 
             # Check stop before starting typing
             if self._stop_event.is_set():
                 self._is_active = False
                 if on_stopped:
-                    on_stopped("ถูกหยุดก่อนเริ่มพิมพ์")
+                    on_stopped(t("engine_stopped_before", language))
                 return
 
             # 2. Typing Phase (Row-by-Row, Cell + Tab)
@@ -134,7 +137,7 @@ class TyperEngine:
                     if self._stop_event.is_set():
                         self._is_active = False
                         if on_stopped:
-                            on_stopped("หยุดฉุกเฉินโดยผู้ใช้ (ESC)")
+                            on_stopped(t("engine_stop_esc", language))
                         return
 
                     cell_counter += 1
@@ -155,7 +158,7 @@ class TyperEngine:
                         if self._stop_event.wait(timeout=delay):
                             self._is_active = False
                             if on_stopped:
-                                on_stopped("หยุดฉุกเฉินโดยผู้ใช้ (ESC)")
+                                on_stopped(t("engine_stop_esc", language))
                             return
 
                 # Send extra Tab keystrokes at row end (e.g. to skip summary columns to next student)
@@ -164,7 +167,7 @@ class TyperEngine:
                         if self._stop_event.is_set():
                             self._is_active = False
                             if on_stopped:
-                                on_stopped("หยุดฉุกเฉินโดยผู้ใช้ (ESC)")
+                                on_stopped(t("engine_stop_esc", language))
                             return
 
                         self.keyboard.press(Key.tab)
@@ -174,7 +177,7 @@ class TyperEngine:
                             if self._stop_event.wait(timeout=delay):
                                 self._is_active = False
                                 if on_stopped:
-                                    on_stopped("หยุดฉุกเฉินโดยผู้ใช้ (ESC)")
+                                    on_stopped(t("engine_stop_esc", language))
                                 return
 
             # Completed successfully
@@ -187,4 +190,4 @@ class TyperEngine:
             if on_error:
                 on_error(e)
             elif on_stopped:
-                on_stopped(f"เกิดข้อผิดพลาด: {e}")
+                on_stopped(t("engine_error", language, err=e))

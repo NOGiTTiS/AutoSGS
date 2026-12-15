@@ -1,7 +1,9 @@
+import { getStrings } from './i18n'
 import type {
   AutoSGSConfig,
   ColumnValidationResult,
   EntryModeKey,
+  LanguageCode,
   ModeSpec,
   ScoreMatrix,
 } from './types'
@@ -70,11 +72,27 @@ export function setModeDelayMs(
   return { ...config, delayScoresMs: clamped }
 }
 
+export function getLocalizedModeSpec(
+  modeKey: EntryModeKey,
+  lang: LanguageCode = 'th',
+): ModeSpec {
+  const base = MODE_SPECS[modeKey]
+  const loc = getStrings(lang).modes[modeKey]
+  return {
+    ...base,
+    label: loc.label,
+    displayName: loc.displayName,
+    desc: loc.desc,
+    reminderMessage: loc.reminderMessage,
+  }
+}
+
 export function validateMatrixColumns(
   matrix: ScoreMatrix,
   modeKey: EntryModeKey,
+  lang: LanguageCode = 'th',
 ): ColumnValidationResult {
-  const spec = MODE_SPECS[modeKey]
+  const spec = getLocalizedModeSpec(modeKey, lang)
   if (matrix.isEmpty || spec.expectedCols === null) {
     return {
       valid: true,
@@ -89,7 +107,11 @@ export function validateMatrixColumns(
       valid: false,
       expectedCols: spec.expectedCols,
       actualCols: matrix.totalColumns,
-      warningMessage: `⚠️ โหมด "${spec.label}" ต้องการ ${spec.expectedCols} คอลัมน์ แต่ข้อมูลมี ${matrix.totalColumns} คอลัมน์`,
+      warningMessage: getStrings(lang).warnColsMismatch(
+        spec.label,
+        spec.expectedCols,
+        matrix.totalColumns,
+      ),
     }
   }
 

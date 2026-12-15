@@ -1,3 +1,4 @@
+import { normalizeLanguage } from './i18n'
 import { isValidEntryMode } from './modes'
 import type {
   AutoSGSConfig,
@@ -22,6 +23,7 @@ export const DEFAULT_CONFIG: AutoSGSConfig = {
   soundEnabled: true,
   theme: 'light',
   uiScale: 1,
+  language: 'th',
 }
 
 function clampDelay(value: unknown, fallback: number): number {
@@ -70,6 +72,7 @@ export function normalizeConfig(raw: Partial<AutoSGSConfig> | null | undefined):
       typeof raw.soundEnabled === 'boolean' ? raw.soundEnabled : DEFAULT_CONFIG.soundEnabled,
     theme: normalizeTheme(raw.theme),
     uiScale: normalizeScale(raw.uiScale),
+    language: normalizeLanguage(raw.language),
   }
 }
 

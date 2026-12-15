@@ -1,4 +1,5 @@
-import type { EntryModeKey, ScoreMatrix } from './types'
+import { getStrings } from './i18n'
+import type { EntryModeKey, LanguageCode, ScoreMatrix } from './types'
 
 export function createEmptyMatrix(rawText = ''): ScoreMatrix {
   return {
@@ -150,10 +151,17 @@ export function parseTsv(text: string | null | undefined): ScoreMatrix {
   }
 }
 
-export function summarizeMatrix(matrix: ScoreMatrix): string {
+export function summarizeMatrix(matrix: ScoreMatrix, lang: LanguageCode = 'th'): string {
+  const s = getStrings(lang)
   if (matrix.isEmpty) {
-    return 'ไม่พบข้อมูลในคลิปบอร์ด'
+    return s.summaryEmpty
   }
   const sourceBadge = matrix.source === 'NewTEA' ? '🔗 NewTEA · ' : ''
-  return `${sourceBadge}${matrix.totalRows} แถว × ${matrix.totalColumns} คอลัมน์ (รวม ${matrix.totalCells} ช่อง, ว่าง ${matrix.emptyCellsCount} ช่อง)`
+  return s.summaryText(
+    sourceBadge,
+    matrix.totalRows,
+    matrix.totalColumns,
+    matrix.totalCells,
+    matrix.emptyCellsCount,
+  )
 }

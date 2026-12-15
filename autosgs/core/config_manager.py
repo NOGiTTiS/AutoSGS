@@ -8,6 +8,8 @@ from dataclasses import dataclass, asdict
 from pathlib import Path
 from typing import Optional, Dict
 
+from autosgs.core.i18n import normalize_language
+
 
 SCALE_MAP: Dict[str, float] = {
     "Standard": 1.0,
@@ -79,6 +81,7 @@ class AppConfig:
     theme: str = "System"  # "System", "Dark", "Light"
     ui_scale: str = "Large"  # "Standard", "Large", "Extra Large"
     entry_mode: str = "scores"  # "scores", "characteristics", "reading_analysis"
+    language: str = "th"  # "th", "en"
 
 
 def get_mode_delay(config: AppConfig, mode_key: str) -> float:
@@ -140,6 +143,7 @@ def load_config(custom_path: Optional[Path] = None) -> AppConfig:
                 theme=str(data.get("theme", "System")),
                 ui_scale=str(data.get("ui_scale", "Large")),
                 entry_mode=str(data.get("entry_mode", "scores")) if data.get("entry_mode") in MODE_SPECS else "scores",
+                language=normalize_language(data.get("language", "th")),
             )
     except Exception as e:
         print(f"[ConfigManager] Error reading config: {e}. Using defaults.")

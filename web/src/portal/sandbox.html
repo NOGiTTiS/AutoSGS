@@ -44,8 +44,11 @@
   <div class="container">
     <div class="header-card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <h2>🧪 AutoSGS Sandbox (จำลองระบบ SGS 3 โหมด)</h2>
-        <a href="./index.html" class="btn-act" style="background:#e2e8f0; color:#0f172a;">← กลับหน้าคู่มือ</a>
+        <h2 id="sandboxHeading">🧪 AutoSGS Sandbox (จำลองระบบ SGS 3 โหมด)</h2>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button type="button" id="btnSandboxLang" class="btn-act" style="background:#e2e8f0; color:#0f172a;">🌐 EN</button>
+          <a id="btnBackPortal" href="./index.html" class="btn-act" style="background:#e2e8f0; color:#0f172a;">← กลับหน้าคู่มือ</a>
+        </div>
       </div>
 
       <div class="mode-nav">
@@ -57,24 +60,31 @@
       <div id="modeDescription" style="font-size:13.5px; color:#475569;"></div>
 
       <div class="toolbar">
-        <button class="btn-act btn-launch" onclick="launchAutoSGS()">🚀 เปิด AutoSGS ทดลองกรอกบนหน้านี้</button>
-        <button class="btn-act btn-sample" onclick="copyCurrentSample()">📋 คัดลอกตัวอย่าง (40 คน)</button>
-        <button class="btn-act btn-blank" onclick="copyCurrentWithBlanks()">📋 คัดลอกแบบมีช่องว่าง</button>
+        <button class="btn-act btn-launch" id="btnLaunch" onclick="launchAutoSGS()">🚀 เปิด AutoSGS ทดลองกรอกบนหน้านี้</button>
+        <button class="btn-act btn-sample" id="btnSample" onclick="copyCurrentSample()">📋 คัดลอกตัวอย่าง (40 คน)</button>
+        <button class="btn-act btn-blank" id="btnBlank" onclick="copyCurrentWithBlanks()">📋 คัดลอกแบบมีช่องว่าง</button>
         <button class="btn-act btn-iframe" id="btnIframeToggle" onclick="toggleIframeMode()">🪟 ทดสอบใน iframe: ปิด</button>
-        <button class="btn-act btn-save" onclick="simulateSaveSGS()">💾 บันทึกใน SGS</button>
-        <button class="btn-act btn-clear" onclick="clearAll()">🗑 ล้างค่า</button>
+        <button class="btn-act btn-save" id="btnSaveSGS" onclick="simulateSaveSGS()">💾 บันทึกใน SGS</button>
+        <button class="btn-act btn-clear" id="btnClear" onclick="clearAll()">🗑 ล้างค่า</button>
       </div>
     </div>
 
     <div class="stat-bar">
       <span id="scoreProgress">คะแนนที่กรอกแล้ว: 0 ช่อง</span>
-      <span>คลิกช่องแรก (เลขที่ 1) แล้วกด "▶ เริ่มกรอกทันที" ใน AutoSGS</span>
+      <span id="sandboxHint">คลิกช่องแรก (เลขที่ 1) แล้วกด "▶ เริ่มกรอกทันที" ใน AutoSGS</span>
     </div>
 
     <div id="tableMount"></div>
   </div>
 
   <script>
+    const LANG_KEY = 'autosgs_portal_lang'
+    let currentLang = 'th'
+    try {
+      const saved = localStorage.getItem(LANG_KEY)
+      if (saved === 'en' || saved === 'th') currentLang = saved
+    } catch {}
+
     const firstNames = [
       'กิตติศักดิ์', 'กัญญารัตน์', 'ชัยวัฒน์', 'ณัฐธิดา', 'ธีรภัทร', 'นภัสสร', 'ปวริศ', 'พรรณพร', 'ภัทรพล', 'วรัญญา',
       'กิตติพงษ์', 'จิรภา', 'ชญานนท์', 'ดวงกมล', 'ธนกฤต', 'นนทพัทธ์', 'ปรียาภรณ์', 'พีรพัฒน์', 'เมธาสิทธิ์', 'รินรดา',
@@ -88,35 +98,105 @@
       'มีชัย', 'ยอดเยี่ยม', 'งามเลิศ', 'สว่างดี', 'รุ่งเรือง', 'เกียรติชัย', 'ประสิทธิ์', 'โชติช่วง', 'กมลสิทธิ์', 'ชลธี'
     ]
 
-    const MODES = {
-      scores: {
-        name: 'ผลการเรียน',
-        desc: 'โหมดผลการเรียน: 3 ช่องคะแนนต่อคน กรอกต่อเนื่องทันที',
-        scoreCols: 3,
-        skipCols: 0,
-        headers: ['เก็บ 1', 'เก็บ 2', 'กลางภาค'],
-        skipHeaders: []
+    const I18N = {
+      th: {
+        title: 'AutoSGS Sandbox — จำลองหน้าเว็บ SGS 3 โหมด',
+        heading: '🧪 AutoSGS Sandbox (จำลองระบบ SGS 3 โหมด)',
+        langBtn: '🌐 EN',
+        backBtn: '← กลับหน้าคู่มือ',
+        navScores: '📊 1. ผลการเรียน (3 ช่อง)',
+        navChar: '⭐ 2. คุณลักษณะฯ (8 ช่อง + ข้าม 4)',
+        navRead: '📖 3. การอ่านฯ (5 ช่อง + ข้าม 3)',
+        btnLaunch: '🚀 เปิด AutoSGS ทดลองกรอกบนหน้านี้',
+        btnSample: '📋 คัดลอกตัวอย่าง (40 คน)',
+        btnBlank: '📋 คัดลอกแบบมีช่องว่าง',
+        btnIframe: (on) => `🪟 ทดสอบใน iframe: ${on ? 'เปิด' : 'ปิด'}`,
+        btnSave: '💾 บันทึกใน SGS',
+        btnClear: '🗑 ล้างค่า',
+        hint: 'คลิกช่องแรก (เลขที่ 1) แล้วกด "▶ เริ่มกรอกทันที" ใน AutoSGS',
+        colNo: 'เลขที่',
+        colName: 'ชื่อ - นามสกุล',
+        progress: (filled, total, pct) => `คะแนนที่กรอกแล้ว: ${filled} / ${total} ช่อง (${pct}%)`,
+        toastSample: '📋 คัดลอกตัวอย่าง 40 คนลงคลิปบอร์ดแล้ว!',
+        toastBlank: '📋 คัดลอกตัวอย่างแบบมีช่องว่างแล้ว!',
+        toastSaved: (modeName) => `✅ บันทึกข้อมูล ${modeName} ลงระบบ SGS เรียบร้อยแล้ว!`,
+        modes: {
+          scores: {
+            name: 'ผลการเรียน',
+            desc: 'โหมดผลการเรียน: 3 ช่องคะแนนต่อคน กรอกต่อเนื่องทันที',
+            headers: ['เก็บ 1', 'เก็บ 2', 'กลางภาค'],
+            skipHeaders: []
+          },
+          characteristics: {
+            name: 'คุณลักษณะอันพึงประสงค์',
+            desc: 'โหมดคุณลักษณะฯ: 8 ช่อง + 4 ช่องสรุปผลแบบ readonly ที่ต้องข้ามท้ายแถว',
+            headers: ['ข้อ 1', 'ข้อ 2', 'ข้อ 3', 'ข้อ 4', 'ข้อ 5', 'ข้อ 6', 'ข้อ 7', 'ข้อ 8'],
+            skipHeaders: ['รวม', 'ฐานนิยม', 'ผล', 'แก้ไข']
+          },
+          reading_analysis: {
+            name: 'การอ่าน คิดวิเคราะห์และเขียน',
+            desc: 'โหมดการอ่านฯ: 5 ช่อง + 3 ช่องสรุปผลแบบ readonly ที่ต้องข้ามท้ายแถว',
+            headers: ['ข้อ 1', 'ข้อ 2', 'ข้อ 3', 'ข้อ 4', 'ข้อ 5'],
+            skipHeaders: ['ผลประเมิน', 'ระดับ', 'แก้ไข']
+          }
+        }
       },
-      characteristics: {
-        name: 'คุณลักษณะอันพึงประสงค์',
-        desc: 'โหมดคุณลักษณะฯ: 8 ช่อง + 4 ช่องสรุปผลแบบ readonly ที่ต้องข้ามท้ายแถว',
-        scoreCols: 8,
-        skipCols: 4,
-        headers: ['ข้อ 1', 'ข้อ 2', 'ข้อ 3', 'ข้อ 4', 'ข้อ 5', 'ข้อ 6', 'ข้อ 7', 'ข้อ 8'],
-        skipHeaders: ['รวม', 'ฐานนิยม', 'ผล', 'แก้ไข']
-      },
-      reading_analysis: {
-        name: 'การอ่าน คิดวิเคราะห์และเขียน',
-        desc: 'โหมดการอ่านฯ: 5 ช่อง + 3 ช่องสรุปผลแบบ readonly ที่ต้องข้ามท้ายแถว',
-        scoreCols: 5,
-        skipCols: 3,
-        headers: ['ข้อ 1', 'ข้อ 2', 'ข้อ 3', 'ข้อ 4', 'ข้อ 5'],
-        skipHeaders: ['ผลประเมิน', 'ระดับ', 'แก้ไข']
+      en: {
+        title: 'AutoSGS Sandbox — SGS 3-Mode Simulator',
+        heading: '🧪 AutoSGS Sandbox (3-Mode SGS Simulator)',
+        langBtn: '🌐 TH',
+        backBtn: '← Back to Guide',
+        navScores: '📊 1. Academic Scores (3 cols)',
+        navChar: '⭐ 2. Traits (8 cols + skip 4)',
+        navRead: '📖 3. Reading (5 cols + skip 3)',
+        btnLaunch: '🚀 Launch AutoSGS Here',
+        btnSample: '📋 Copy Sample (40 students)',
+        btnBlank: '📋 Copy With Blanks',
+        btnIframe: (on) => `🪟 Test in iframe: ${on ? 'ON' : 'OFF'}`,
+        btnSave: '💾 Save in SGS',
+        btnClear: '🗑 Clear',
+        hint: 'Click the first cell (No. 1) then press "▶ Start Now" in AutoSGS',
+        colNo: 'No.',
+        colName: 'Student Name',
+        progress: (filled, total, pct) => `Filled: ${filled} / ${total} cells (${pct}%)`,
+        toastSample: '📋 Copied 40-student sample to clipboard!',
+        toastBlank: '📋 Copied sample with blank cells!',
+        toastSaved: (modeName) => `✅ Saved ${modeName} to simulated SGS!`,
+        modes: {
+          scores: {
+            name: 'Academic Scores',
+            desc: 'Academic Scores mode: 3 score cells per student, filled sequentially.',
+            headers: ['Score 1', 'Score 2', 'Midterm'],
+            skipHeaders: []
+          },
+          characteristics: {
+            name: 'Desirable Characteristics',
+            desc: 'Traits mode: 8 editable cells + 4 read-only summary cells skipped at row end.',
+            headers: ['Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Q6', 'Q7', 'Q8'],
+            skipHeaders: ['Sum', 'Mode', 'Result', 'Edit']
+          },
+          reading_analysis: {
+            name: 'Reading & Critical Thinking',
+            desc: 'Reading mode: 5 editable cells + 3 read-only summary cells skipped at row end.',
+            headers: ['Q1', 'Q2', 'Q3', 'Q4', 'Q5'],
+            skipHeaders: ['Eval', 'Level', 'Edit']
+          }
+        }
       }
+    }
+
+    const MODE_LAYOUT = {
+      scores: { scoreCols: 3, skipCols: 0 },
+      characteristics: { scoreCols: 8, skipCols: 4 },
+      reading_analysis: { scoreCols: 5, skipCols: 3 }
     }
 
     let currentMode = 'scores'
     let useIframe = false
+
+    function s() {
+      return I18N[currentLang]
+    }
 
     function getTargetDoc() {
       if (!useIframe) return document
@@ -124,21 +204,23 @@
       return frame?.contentDocument || document
     }
 
-    function buildTableHtml(mode) {
-      const totalColStride = mode.scoreCols + mode.skipCols
-      let html = '<table><thead><tr><th style="width:50px">เลขที่</th><th style="width:180px;text-align:left;padding-left:12px">ชื่อ - นามสกุล</th>'
-      for (const h of mode.headers) html += `<th>${h}</th>`
-      for (const sh of mode.skipHeaders) html += `<th class="skip-th">${sh}</th>`
+    function buildTableHtml(modeKey) {
+      const layout = MODE_LAYOUT[modeKey]
+      const modeLoc = s().modes[modeKey]
+      const totalColStride = layout.scoreCols + layout.skipCols
+      let html = `<table><thead><tr><th style="width:50px">${s().colNo}</th><th style="width:180px;text-align:left;padding-left:12px">${s().colName}</th>`
+      for (const h of modeLoc.headers) html += `<th>${h}</th>`
+      for (const sh of modeLoc.skipHeaders) html += `<th class="skip-th">${sh}</th>`
       html += '</tr></thead><tbody>'
       for (let i = 0; i < 40; i += 1) {
         const prefix = i % 2 === 0 ? 'นาย' : 'นางสาว'
         html += `<tr><td><b>${i + 1}</b></td><td style="text-align:left;padding-left:12px">${prefix} ${firstNames[i]} ${lastNames[i]}</td>`
-        for (let c = 0; c < mode.scoreCols; c += 1) {
+        for (let c = 0; c < layout.scoreCols; c += 1) {
           const tabIndex = i * totalColStride + c + 1
           html += `<td><input type="text" id="cell_${tabIndex}" tabindex="${tabIndex}"></td>`
         }
-        for (let s = 0; s < mode.skipCols; s += 1) {
-          const tabIndex = i * totalColStride + mode.scoreCols + s + 1
+        for (let sk = 0; sk < layout.skipCols; sk += 1) {
+          const tabIndex = i * totalColStride + layout.scoreCols + sk + 1
           html += `<td><input type="text" class="skipped-input" tabindex="${tabIndex}" value="-" readonly></td>`
         }
         html += '</tr>'
@@ -156,12 +238,30 @@
       })
     }
 
+    function applySandboxLang() {
+      const loc = s()
+      document.documentElement.lang = currentLang
+      document.title = loc.title
+      document.getElementById('sandboxHeading').textContent = loc.heading
+      document.getElementById('btnSandboxLang').textContent = loc.langBtn
+      document.getElementById('btnBackPortal').textContent = loc.backBtn
+      document.getElementById('nav_scores').textContent = loc.navScores
+      document.getElementById('nav_characteristics').textContent = loc.navChar
+      document.getElementById('nav_reading_analysis').textContent = loc.navRead
+      document.getElementById('btnLaunch').textContent = loc.btnLaunch
+      document.getElementById('btnSample').textContent = loc.btnSample
+      document.getElementById('btnBlank').textContent = loc.btnBlank
+      document.getElementById('btnIframeToggle').textContent = loc.btnIframe(useIframe)
+      document.getElementById('btnSaveSGS').textContent = loc.btnSave
+      document.getElementById('btnClear').textContent = loc.btnClear
+      document.getElementById('sandboxHint').textContent = loc.hint
+    }
+
     function renderMount() {
-      const mode = MODES[currentMode]
-      document.getElementById('modeDescription').textContent = mode.desc
+      document.getElementById('modeDescription').textContent = s().modes[currentMode].desc
       const mount = document.getElementById('tableMount')
       if (!useIframe) {
-        mount.innerHTML = buildTableHtml(mode)
+        mount.innerHTML = buildTableHtml(currentMode)
         attachInputListeners(document)
         updateStats()
       } else {
@@ -178,7 +278,7 @@
           input[type="text"] { width: 54px; padding: 5px 4px; text-align: center; border: 1.5px solid #cbd5e1; border-radius: 6px; }
           input.filled { background: #ecfdf5; border-color: #10b981; color: #065f46; }
           .skipped-input { width: 54px; padding: 5px 4px; text-align: center; border: 1px dashed #94a3b8; border-radius: 6px; background: #f1f5f9; color: #64748b; }
-        </style></head><body>${buildTableHtml(mode)}</body></html>`)
+        </style></head><body>${buildTableHtml(currentMode)}</body></html>`)
         fdoc.close()
         attachInputListeners(fdoc)
         updateStats()
@@ -194,7 +294,7 @@
 
     function toggleIframeMode() {
       useIframe = !useIframe
-      document.getElementById('btnIframeToggle').textContent = `🪟 ทดสอบใน iframe: ${useIframe ? 'เปิด' : 'ปิด'}`
+      document.getElementById('btnIframeToggle').textContent = s().btnIframe(useIframe)
       renderMount()
     }
 
@@ -204,7 +304,7 @@
       let filled = 0
       inputs.forEach((inp) => { if (inp.value.trim() !== '') filled += 1 })
       const pct = inputs.length ? Math.round((filled / inputs.length) * 100) : 0
-      document.getElementById('scoreProgress').textContent = `คะแนนที่กรอกแล้ว: ${filled} / ${inputs.length} ช่อง (${pct}%)`
+      document.getElementById('scoreProgress').textContent = s().progress(filled, inputs.length, pct)
     }
 
     function clearAll() {
@@ -242,7 +342,7 @@
           tsv += cols.join('\t') + '\r\n'
         }
       }
-      navigator.clipboard.writeText(tsv).then(() => showToast('📋 คัดลอกตัวอย่าง 40 คนลงคลิปบอร์ดแล้ว!'))
+      navigator.clipboard.writeText(tsv).then(() => showToast(s().toastSample))
     }
 
     function copyCurrentWithBlanks() {
@@ -267,11 +367,11 @@
           tsv += cols.join('\t') + '\r\n'
         }
       }
-      navigator.clipboard.writeText(tsv).then(() => showToast('📋 คัดลอกตัวอย่างแบบมีช่องว่างแล้ว!'))
+      navigator.clipboard.writeText(tsv).then(() => showToast(s().toastBlank))
     }
 
     function simulateSaveSGS() {
-      showToast(`✅ บันทึกข้อมูล ${MODES[currentMode].name} ลงระบบ SGS เรียบร้อยแล้ว!`)
+      showToast(s().toastSaved(s().modes[currentMode].name))
     }
 
     function launchAutoSGS() {
@@ -284,6 +384,14 @@
       document.body.appendChild(script)
     }
 
+    document.getElementById('btnSandboxLang')?.addEventListener('click', () => {
+      currentLang = currentLang === 'th' ? 'en' : 'th'
+      try { localStorage.setItem(LANG_KEY, currentLang) } catch {}
+      applySandboxLang()
+      renderMount()
+    })
+
+    applySandboxLang()
     renderMount()
   </script>
 </body>

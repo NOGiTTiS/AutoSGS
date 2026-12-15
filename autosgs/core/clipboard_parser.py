@@ -8,6 +8,8 @@ import re
 from typing import List, Optional
 import pyperclip
 
+from autosgs.core.i18n import t
+
 
 @dataclass
 class ScoreMatrix:
@@ -30,11 +32,22 @@ class ScoreMatrix:
             return self.rows[row][col]
         return ""
 
+    def format_summary(self, lang: str = "th") -> str:
+        """Human-readable summary of the matrix in the requested language."""
+        if self.is_empty:
+            return t("matrix_empty", lang)
+        return t(
+            "matrix_summary",
+            lang,
+            rows=self.total_rows,
+            cols=self.total_columns,
+            cells=self.total_cells,
+            empty=self.empty_cells_count,
+        )
+
     def summary(self) -> str:
         """Human-readable summary of the matrix."""
-        if self.is_empty:
-            return "ไม่พบข้อมูลในคลิปบอร์ด"
-        return f"{self.total_rows} แถว × {self.total_columns} คอลัมน์ (รวม {self.total_cells} ช่อง, ว่าง {self.empty_cells_count} ช่อง)"
+        return self.format_summary("th")
 
 
 def get_clipboard_text() -> str:

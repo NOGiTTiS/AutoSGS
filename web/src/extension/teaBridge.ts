@@ -15,12 +15,18 @@ window.addEventListener('message', (event: MessageEvent) => {
     return
   }
 
+  const lang =
+    data.payload.language === 'en' || data.payload.language === 'th'
+      ? data.payload.language
+      : undefined
+
   const payload: NewTEAHandoffPayload = {
     tsv: data.payload.tsv,
     mode: data.payload.mode,
     roomLabel: data.payload.roomLabel,
     courseCode: data.payload.courseCode,
     studentCount: data.payload.studentCount,
+    language: lang,
     timestamp:
       typeof data.payload.timestamp === 'number' ? data.payload.timestamp : Date.now(),
   }

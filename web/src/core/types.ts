@@ -1,4 +1,5 @@
 export type EntryModeKey = 'scores' | 'characteristics' | 'reading_analysis'
+export type LanguageCode = 'th' | 'en'
 
 export interface ScoreMatrix {
   totalRows: number
@@ -37,6 +38,7 @@ export interface AutoSGSConfig {
   soundEnabled: boolean
   theme: ThemeMode
   uiScale: UIScale
+  language: LanguageCode
 }
 
 export interface ConfigStorageAdapter {
@@ -57,6 +59,7 @@ export interface NewTEAHandoffPayload {
   roomLabel?: string
   courseCode?: string
   studentCount?: number
+  language?: LanguageCode
   timestamp: number
 }
 
@@ -96,4 +99,5 @@ export interface FillOptions extends FillCallbacks {
   countdownSeconds: number
   extraRowEndTabs: number
   preventKeyboardPopup?: boolean
+  language?: LanguageCode
 }

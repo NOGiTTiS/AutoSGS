@@ -18,83 +18,196 @@
         <div class="brand-badge"><img src="./logo.png?v=__ASSET_HASH__" alt="AutoSGS Logo" width="36" height="36"></div>
         <div>
           <div style="font-weight: 700; font-size: 18px;">AutoSGS Web</div>
-          <div class="muted" style="font-size: 12.5px;">โรงเรียนเตรียมอุดมศึกษา ภาคเหนือ (TU-North)</div>
+          <div class="muted" id="schoolSub" style="font-size: 12.5px;">โรงเรียนเตรียมอุดมศึกษา ภาคเหนือ (TU-North)</div>
         </div>
       </div>
-      <div style="display: flex; gap: 8px;">
-        <a class="btn btn-accent" href="./sandbox.html">🧪 ทดลองใช้บน Sandbox</a>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <a class="btn btn-accent" id="btnSandboxLink" href="./sandbox.html">🧪 ทดลองใช้บน Sandbox</a>
+        <button class="btn" id="btnToggleLang">🌐 EN</button>
         <button class="btn" id="btnToggleTheme">🌙 สลับธีม</button>
       </div>
     </header>
 
     <section class="hero">
-      <h1>กรอกคะแนน SGS อัตโนมัติ — ไม่ต้องดาวน์โหลด .exe</h1>
-      <p class="muted">
+      <h1 id="heroTitle">กรอกคะแนน SGS อัตโนมัติ — ไม่ต้องดาวน์โหลด .exe</h1>
+      <p class="muted" id="heroDesc">
         ใช้งานได้ทันทีบน Chrome, Edge และ Safari ทั้ง Windows, macOS และ Chromebook ไม่ติด Windows SmartScreen หรือ Antivirus
       </p>
 
       <div class="cta-row">
         <a class="bookmarklet-btn" id="bookmarkletLink" href="__BOOKMARKLET_HREF__">⚡ AutoSGS</a>
         <button class="btn" id="btnCopyBookmarklet">📋 คัดลอกลิงก์ Bookmarklet</button>
-        <span class="muted" style="font-size: 12.5px;">ขนาดไฟล์รวม __BOOKMARKLET_SIZE_KB__ KB (Self-contained 100%)</span>
+        <span class="muted" id="bmSizeText" data-size-kb="__BOOKMARKLET_SIZE_KB__" style="font-size: 12.5px;"></span>
       </div>
 
-      <div class="notice">
-        💡 <b>วิธีลากใช้งาน (คอมพิวเตอร์):</b> กด <span class="kbd">Ctrl</span> + <span class="kbd">Shift</span> + <span class="kbd">B</span> (หรือ <span class="kbd">Cmd</span> + <span class="kbd">Shift</span> + <span class="kbd">B</span> บน Mac) เพื่อเปิดแถบ Bookmark Bar จากนั้น<b>ลากปุ่มสีชมพู "⚡ AutoSGS" ด้านบนไปวาง</b>บนแถบ Bookmark
-      </div>
+      <div class="notice" id="desktopNotice"></div>
     </section>
 
     <section class="hero" style="padding: 22px 26px;">
-      <h2 style="margin: 0 0 6px; font-size: 20px; color: var(--brand-500);">📱 สำหรับ iPad (Safari) &amp; Android Tablet (Chrome)</h2>
-      <p class="muted" style="margin: 0 0 12px;">
-        บนแท็บเล็ตแนะนำให้ใช้ <b>ลิงก์แบบสั้น (~__LOADER_BOOKMARKLET_CHARS__ ตัวอักษร)</b> เพื่อไม่ให้ Safari/Chrome ตัดโค้ดทิ้ง และอัปเดตเวอร์ชันใหม่อัตโนมัติ (รองรับลากด้วยนิ้ว, ปุ่ม <b>—</b> ย่อเป็นแคปซูล, และโหมดไม่เด้งแป้นพิมพ์)
-      </p>
+      <h2 id="tabletTitle" style="margin: 0 0 6px; font-size: 20px; color: var(--brand-500);">📱 สำหรับ iPad (Safari) &amp; Android Tablet (Chrome)</h2>
+      <p class="muted" id="tabletDesc" data-loader-chars="__LOADER_BOOKMARKLET_CHARS__" style="margin: 0 0 12px;"></p>
       <div class="cta-row" style="margin-top: 8px;">
         <button class="btn btn-accent" id="btnCopyLoader" data-loader="__LOADER_BOOKMARKLET_HREF__">📋 คัดลอกลิงก์แบบสั้น (iPad / Tablet)</button>
       </div>
-      <ol class="muted" style="margin: 10px 0 0; padding-left: 20px; font-size: 13.5px;">
-        <li>กดปุ่ม <b>"คัดลอกลิงก์แบบสั้น"</b> ด้านบน</li>
-        <li>กดปุ่มแชร์/ดาวเพื่อ <b>เพิ่มหน้านี้เป็น Bookmark</b> ตั้งชื่อว่า <code>AutoSGS</code> → กด <b>แก้ไข (Edit) Bookmark</b> → ลบ URL เดิมแล้ว <b>วาง (Paste)</b> ลิงก์ที่คัดลอกไว้ → กดบันทึก</li>
-        <li>เปิดหน้ากรอกคะแนน SGS → แตะที่ช่อง <b>Address Bar ด้านบน</b> พิมพ์ <code>AutoSGS</code> แล้วแตะเลือก Bookmark (ใช้ได้ทั้ง Safari iPad และ Chrome บนแท็บเล็ต)</li>
-      </ol>
-      <p class="muted" style="margin: 8px 0 0; font-size: 12.5px;">
-        💡 ทิปบนแท็บเล็ต: กดปุ่ม <b>—</b> มุมขวาบนของหน้าต่าง AutoSGS เพื่อย่อเป็นแคปซูลเวลาแตะเลือกช่องคะแนนแรก
-      </p>
+      <ol class="muted" id="tabletSteps" style="margin: 10px 0 0; padding-left: 20px; font-size: 13.5px;"></ol>
+      <p class="muted" id="tabletTip" style="margin: 8px 0 0; font-size: 12.5px;"></p>
     </section>
 
     <section class="grid-3">
       <div class="card">
-        <h3><span class="step-num">1</span> คัดลอกคะแนน</h3>
-        <p class="muted">คัดลอกคะแนนจาก Excel, Google Sheets หรือระบบ NewTEA ด้วย <span class="kbd">Ctrl+C</span> (รองรับช่องว่างและทุกโหมด)</p>
+        <h3 id="step1Title"><span class="step-num">1</span> คัดลอกคะแนน</h3>
+        <p class="muted" id="step1Desc"></p>
       </div>
       <div class="card">
-        <h3><span class="step-num">2</span> เปิดหน้า SGS แล้วคลิกปุ่ม</h3>
-        <p class="muted">เปิดหน้ากรอกคะแนนในระบบ SGS แล้วคลิกปุ่ม <b>⚡ AutoSGS</b> บนแถบ Bookmark เพื่อเรียกหน้าต่างลอย</p>
+        <h3 id="step2Title"><span class="step-num">2</span> เปิดหน้า SGS แล้วคลิกปุ่ม</h3>
+        <p class="muted" id="step2Desc"></p>
       </div>
       <div class="card">
-        <h3><span class="step-num">3</span> คลิกช่องแรกแล้วเริ่ม</h3>
-        <p class="muted">คลิกช่องคะแนนแรกของนักเรียนคนที่ 1 แล้วกด <b>▶ เริ่มกรอกทันที</b> (หรือ <span class="kbd">F2</span>) กด <span class="kbd">ESC</span> เพื่อหยุดฉุกเฉิน</p>
+        <h3 id="step3Title"><span class="step-num">3</span> คลิกช่องแรกแล้วเริ่ม</h3>
+        <p class="muted" id="step3Desc"></p>
       </div>
     </section>
 
     <section class="grid-3">
       <div class="card">
-        <h3>🧩 ตัวเลือกที่ 2: Chrome / Edge Extension</h3>
-        <p class="muted">เปิดใช้ได้จากแถบส่วนขยายด้านบนขวา (หรือ <span class="kbd">Alt+Shift+S</span>) และ<b>รับคะแนนจาก NewTEA (tea.tn.ac.th) ข้ามแท็บอัตโนมัติ</b></p>
+        <h3 id="extTitle">🧩 ตัวเลือกที่ 2: Chrome / Edge Extension</h3>
+        <p class="muted" id="extDesc"></p>
         <div style="margin: 10px 0;">
-          <a class="btn" href="./downloads/autosgs-extension.zip" download>📦 ดาวน์โหลด Extension (.zip)</a>
+          <a class="btn" id="btnDownloadExt" href="./downloads/autosgs-extension.zip" download>📦 ดาวน์โหลด Extension (.zip)</a>
         </div>
-        <p class="muted" style="font-size: 12.5px;">แตกไฟล์ ZIP → เปิด <code>chrome://extensions</code> → เปิด Developer Mode → กด <b>Load unpacked</b> เลือกโฟลเดอร์ที่แตกไว้</p>
+        <p class="muted" id="extSteps" style="font-size: 12.5px;"></p>
       </div>
       <div class="card">
-        <h3>💻 ตัวเลือกที่ 3: โปรแกรม Desktop (.exe)</h3>
-        <p class="muted">หากต้องการใช้งานข้ามโปรแกรมอื่นที่ไม่ใช่เบราว์เซอร์ สามารถดาวน์โหลดเวอร์ชันติดตั้งพกพาเดิมได้</p>
-        <a class="btn" href="https://github.com/NOGiTTiS/AutoSGS/releases/latest" target="_blank" rel="noopener">📥 ดาวน์โหลด AutoSGS.exe</a>
+        <h3 id="exeTitle">💻 ตัวเลือกที่ 3: โปรแกรม Desktop (.exe)</h3>
+        <p class="muted" id="exeDesc"></p>
+        <a class="btn" id="btnDownloadExe" href="https://github.com/NOGiTTiS/AutoSGS/releases/latest" target="_blank" rel="noopener">📥 ดาวน์โหลด AutoSGS.exe</a>
       </div>
     </section>
   </div>
 
   <script>
+    const LANG_KEY = 'autosgs_portal_lang'
+    const bmSizeEl = document.getElementById('bmSizeText')
+    const bmSizeKb = bmSizeEl?.getAttribute('data-size-kb') || ''
+    const tabletDescEl = document.getElementById('tabletDesc')
+    const loaderChars = tabletDescEl?.getAttribute('data-loader-chars') || ''
+
+    const I18N = {
+      th: {
+        title: 'AutoSGS Web — ช่วยกรอกคะแนน SGS ไม่ต้องโหลด .exe (TU-North)',
+        schoolSub: 'โรงเรียนเตรียมอุดมศึกษา ภาคเหนือ (TU-North)',
+        sandboxBtn: '🧪 ทดลองใช้บน Sandbox',
+        langBtn: '🌐 EN',
+        themeBtn: '🌙 สลับธีม',
+        heroTitle: 'กรอกคะแนน SGS อัตโนมัติ — ไม่ต้องดาวน์โหลด .exe',
+        heroDesc: 'ใช้งานได้ทันทีบน Chrome, Edge และ Safari ทั้ง Windows, macOS และ Chromebook ไม่ติด Windows SmartScreen หรือ Antivirus',
+        copyBm: '📋 คัดลอกลิงก์ Bookmarklet',
+        copiedBm: '✅ คัดลอกลิงก์แล้ว!',
+        promptBm: 'คัดลอกโค้ด Bookmarklet ด้านล่างนี้ไปสร้าง Bookmark ใหม่:',
+        bmSize: `ขนาดไฟล์รวม ${bmSizeKb} KB (Self-contained 100%)`,
+        desktopNotice: '💡 <b>วิธีลากใช้งาน (คอมพิวเตอร์):</b> กด <span class="kbd">Ctrl</span> + <span class="kbd">Shift</span> + <span class="kbd">B</span> (หรือ <span class="kbd">Cmd</span> + <span class="kbd">Shift</span> + <span class="kbd">B</span> บน Mac) เพื่อเปิดแถบ Bookmark Bar จากนั้น<b>ลากปุ่มสีชมพู "⚡ AutoSGS" ด้านบนไปวาง</b>บนแถบ Bookmark',
+        tabletTitle: '📱 สำหรับ iPad (Safari) & Android Tablet (Chrome)',
+        tabletDesc: `บนแท็บเล็ตแนะนำให้ใช้ <b>ลิงก์แบบสั้น (~${loaderChars} ตัวอักษร)</b> เพื่อไม่ให้ Safari/Chrome ตัดโค้ดทิ้ง และอัปเดตเวอร์ชันใหม่อัตโนมัติ (รองรับลากด้วยนิ้ว, ปุ่ม <b>—</b> ย่อเป็นแคปซูล, และโหมดไม่เด้งแป้นพิมพ์)`,
+        copyLoader: '📋 คัดลอกลิงก์แบบสั้น (iPad / Tablet)',
+        copiedLoader: '✅ คัดลอกลิงก์แบบสั้นแล้ว!',
+        promptLoader: 'คัดลอกลิงก์แบบสั้นด้านล่างนี้ไปวางใน Bookmark:',
+        tabletSteps: '<li>กดปุ่ม <b>"คัดลอกลิงก์แบบสั้น"</b> ด้านบน</li><li>กดปุ่มแชร์/ดาวเพื่อ <b>เพิ่มหน้านี้เป็น Bookmark</b> ตั้งชื่อว่า <code>AutoSGS</code> → กด <b>แก้ไข (Edit) Bookmark</b> → ลบ URL เดิมแล้ว <b>วาง (Paste)</b> ลิงก์ที่คัดลอกไว้ → กดบันทึก</li><li>เปิดหน้ากรอกคะแนน SGS → แตะที่ช่อง <b>Address Bar ด้านบน</b> พิมพ์ <code>AutoSGS</code> แล้วแตะเลือก Bookmark (ใช้ได้ทั้ง Safari iPad และ Chrome บนแท็บเล็ต)</li>',
+        tabletTip: '💡 ทิปบนแท็บเล็ต: กดปุ่ม <b>—</b> มุมขวาบนของหน้าต่าง AutoSGS เพื่อย่อเป็นแคปซูลเวลาแตะเลือกช่องคะแนนแรก',
+        step1Title: '<span class="step-num">1</span> คัดลอกคะแนน',
+        step1Desc: 'คัดลอกคะแนนจาก Excel, Google Sheets หรือระบบ NewTEA ด้วย <span class="kbd">Ctrl+C</span> (รองรับช่องว่างและทุกโหมด)',
+        step2Title: '<span class="step-num">2</span> เปิดหน้า SGS แล้วคลิกปุ่ม',
+        step2Desc: 'เปิดหน้ากรอกคะแนนในระบบ SGS แล้วคลิกปุ่ม <b>⚡ AutoSGS</b> บนแถบ Bookmark เพื่อเรียกหน้าต่างลอย',
+        step3Title: '<span class="step-num">3</span> คลิกช่องแรกแล้วเริ่ม',
+        step3Desc: 'คลิกช่องคะแนนแรกของนักเรียนคนที่ 1 แล้วกด <b>▶ เริ่มกรอกทันที</b> (หรือ <span class="kbd">F2</span>) กด <span class="kbd">ESC</span> เพื่อหยุดฉุกเฉิน',
+        extTitle: '🧩 ตัวเลือกที่ 2: Chrome / Edge Extension',
+        extDesc: 'เปิดใช้ได้จากแถบส่วนขยายด้านบนขวา (หรือ <span class="kbd">Alt+Shift+S</span>) และ<b>รับคะแนนจาก NewTEA (tea.tn.ac.th) ข้ามแท็บอัตโนมัติ</b>',
+        downloadExt: '📦 ดาวน์โหลด Extension (.zip)',
+        extSteps: 'แตกไฟล์ ZIP → เปิด <code>chrome://extensions</code> → เปิด Developer Mode → กด <b>Load unpacked</b> เลือกโฟลเดอร์ที่แตกไว้',
+        exeTitle: '💻 ตัวเลือกที่ 3: โปรแกรม Desktop (.exe)',
+        exeDesc: 'หากต้องการใช้งานข้ามโปรแกรมอื่นที่ไม่ใช่เบราว์เซอร์ สามารถดาวน์โหลดเวอร์ชันติดตั้งพกพาเดิมได้',
+        downloadExe: '📥 ดาวน์โหลด AutoSGS.exe',
+      },
+      en: {
+        title: 'AutoSGS Web — Automatic SGS Score Entry Without .exe (TU-North)',
+        schoolSub: 'Triam Udom Suksa School Of The North (TU-North)',
+        sandboxBtn: '🧪 Try on Sandbox',
+        langBtn: '🌐 TH',
+        themeBtn: '🌙 Toggle Theme',
+        heroTitle: 'Auto-Fill SGS Scores — No .exe Download Required',
+        heroDesc: 'Works instantly in Chrome, Edge, and Safari on Windows, macOS, and Chromebook without Windows SmartScreen or antivirus warnings.',
+        copyBm: '📋 Copy Bookmarklet Link',
+        copiedBm: '✅ Bookmarklet Copied!',
+        promptBm: 'Copy the Bookmarklet code below to create a new bookmark:',
+        bmSize: `Bundle size ${bmSizeKb} KB (100% self-contained)`,
+        desktopNotice: '💡 <b>Desktop Setup:</b> Press <span class="kbd">Ctrl</span> + <span class="kbd">Shift</span> + <span class="kbd">B</span> (or <span class="kbd">Cmd</span> + <span class="kbd">Shift</span> + <span class="kbd">B</span> on Mac) to show the Bookmark Bar, then <b>drag the pink "⚡ AutoSGS" button above</b> onto your Bookmark Bar.',
+        tabletTitle: '📱 For iPad (Safari) & Android Tablet (Chrome)',
+        tabletDesc: `On tablets, use the <b>short loader link (~${loaderChars} chars)</b> so Safari/Chrome will not truncate the script and always loads the latest version (supports touch dragging, <b>—</b> capsule minimize, and keyboard suppression).`,
+        copyLoader: '📋 Copy Short Link (iPad / Tablet)',
+        copiedLoader: '✅ Short Link Copied!',
+        promptLoader: 'Copy the short link below and paste it into your Bookmark URL:',
+        tabletSteps: '<li>Tap <b>"Copy Short Link"</b> above.</li><li>Tap Share / Star to <b>Bookmark this page</b> as <code>AutoSGS</code> → tap <b>Edit Bookmark</b> → clear the old URL, <b>Paste</b> the copied link, and save.</li><li>Open the SGS grading page → tap the <b>Address Bar</b>, type <code>AutoSGS</code>, and select the bookmark (works on both iPad Safari and Android Chrome).</li>',
+        tabletTip: '💡 Tablet tip: Tap <b>—</b> at the top-right of AutoSGS to collapse it into a pill while tapping the first SGS input cell.',
+        step1Title: '<span class="step-num">1</span> Copy Scores',
+        step1Desc: 'Copy scores from Excel, Google Sheets, or NewTEA with <span class="kbd">Ctrl+C</span> (supports blank cells and all 3 modes).',
+        step2Title: '<span class="step-num">2</span> Open SGS & Launch',
+        step2Desc: 'Open the SGS score entry page and click <b>⚡ AutoSGS</b> on your Bookmark Bar to open the floating panel.',
+        step3Title: '<span class="step-num">3</span> Click First Cell & Start',
+        step3Desc: 'Click the first cell of student #1 and press <b>▶ Start Now</b> (or <span class="kbd">F2</span>). Press <span class="kbd">ESC</span> anytime for emergency stop.',
+        extTitle: '🧩 Option 2: Chrome / Edge Extension',
+        extDesc: 'Launch from the browser extensions toolbar (or <span class="kbd">Alt+Shift+S</span>) with <b>automatic cross-tab sync from NewTEA (tea.tn.ac.th)</b>.',
+        downloadExt: '📦 Download Extension (.zip)',
+        extSteps: 'Unzip the file → open <code>chrome://extensions</code> → enable Developer Mode → click <b>Load unpacked</b> and select the extracted folder.',
+        exeTitle: '💻 Option 3: Desktop App (.exe)',
+        exeDesc: 'If you need to auto-type into non-browser desktop applications, you can still download the portable desktop executable.',
+        downloadExe: '📥 Download AutoSGS.exe',
+      },
+    }
+
+    let currentLang = 'th'
+    try {
+      const saved = localStorage.getItem(LANG_KEY)
+      if (saved === 'en' || saved === 'th') currentLang = saved
+    } catch {}
+
+    function applyPortalLang(lang) {
+      currentLang = lang === 'en' ? 'en' : 'th'
+      try { localStorage.setItem(LANG_KEY, currentLang) } catch {}
+      document.documentElement.lang = currentLang
+      const s = I18N[currentLang]
+      document.title = s.title
+      document.getElementById('schoolSub').textContent = s.schoolSub
+      document.getElementById('btnSandboxLink').textContent = s.sandboxBtn
+      document.getElementById('btnToggleLang').textContent = s.langBtn
+      document.getElementById('btnToggleTheme').textContent = s.themeBtn
+      document.getElementById('heroTitle').textContent = s.heroTitle
+      document.getElementById('heroDesc').textContent = s.heroDesc
+      document.getElementById('btnCopyBookmarklet').textContent = s.copyBm
+      bmSizeEl.textContent = s.bmSize
+      document.getElementById('desktopNotice').innerHTML = s.desktopNotice
+      document.getElementById('tabletTitle').textContent = s.tabletTitle
+      tabletDescEl.innerHTML = s.tabletDesc
+      document.getElementById('btnCopyLoader').textContent = s.copyLoader
+      document.getElementById('tabletSteps').innerHTML = s.tabletSteps
+      document.getElementById('tabletTip').innerHTML = s.tabletTip
+      document.getElementById('step1Title').innerHTML = s.step1Title
+      document.getElementById('step1Desc').innerHTML = s.step1Desc
+      document.getElementById('step2Title').innerHTML = s.step2Title
+      document.getElementById('step2Desc').innerHTML = s.step2Desc
+      document.getElementById('step3Title').innerHTML = s.step3Title
+      document.getElementById('step3Desc').innerHTML = s.step3Desc
+      document.getElementById('extTitle').textContent = s.extTitle
+      document.getElementById('extDesc').innerHTML = s.extDesc
+      document.getElementById('btnDownloadExt').textContent = s.downloadExt
+      document.getElementById('extSteps').innerHTML = s.extSteps
+      document.getElementById('exeTitle').textContent = s.exeTitle
+      document.getElementById('exeDesc').textContent = s.exeDesc
+      document.getElementById('btnDownloadExe').textContent = s.downloadExe
+    }
+
+    document.getElementById('btnToggleLang')?.addEventListener('click', () => {
+      applyPortalLang(currentLang === 'th' ? 'en' : 'th')
+    })
+
     const root = document.documentElement
     const themeBtn = document.getElementById('btnToggleTheme')
     themeBtn?.addEventListener('click', () => {
@@ -105,25 +218,29 @@
     const copyBtn = document.getElementById('btnCopyBookmarklet')
     copyBtn?.addEventListener('click', async () => {
       const href = bmLink?.getAttribute('href') || ''
+      const s = I18N[currentLang]
       try {
         await navigator.clipboard.writeText(href)
-        copyBtn.textContent = '✅ คัดลอกลิงก์แล้ว!'
-        setTimeout(() => { copyBtn.textContent = '📋 คัดลอกลิงก์ Bookmarklet' }, 2000)
+        copyBtn.textContent = s.copiedBm
+        setTimeout(() => { copyBtn.textContent = I18N[currentLang].copyBm }, 2000)
       } catch {
-        prompt('คัดลอกโค้ด Bookmarklet ด้านล่างนี้ไปสร้าง Bookmark ใหม่:', href)
+        prompt(s.promptBm, href)
       }
     })
     const loaderBtn = document.getElementById('btnCopyLoader')
     loaderBtn?.addEventListener('click', async () => {
       const loaderHref = loaderBtn.getAttribute('data-loader') || ''
+      const s = I18N[currentLang]
       try {
         await navigator.clipboard.writeText(loaderHref)
-        loaderBtn.textContent = '✅ คัดลอกลิงก์แบบสั้นแล้ว!'
-        setTimeout(() => { loaderBtn.textContent = '📋 คัดลอกลิงก์แบบสั้น (iPad / Tablet)' }, 2200)
+        loaderBtn.textContent = s.copiedLoader
+        setTimeout(() => { loaderBtn.textContent = I18N[currentLang].copyLoader }, 2200)
       } catch {
-        prompt('คัดลอกลิงก์แบบสั้นด้านล่างนี้ไปวางใน Bookmark:', loaderHref)
+        prompt(s.promptLoader, loaderHref)
       }
     })
+
+    applyPortalLang(currentLang)
   </script>
 </body>
 </html>
