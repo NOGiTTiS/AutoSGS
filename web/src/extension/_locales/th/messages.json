@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "AutoSGS — ระบบช่วยกรอกคะแนน SGS (TU-North)"
+  },
+  "extDescription": {
+    "message": "ช่วยกรอกคะแนนจาก Excel / Google Sheets / NewTEA ลงระบบ SGS อัตโนมัติ ครบ 3 โหมด รองรับภาษาไทย/อังกฤษ ไม่ต้องติดตั้ง .exe"
+  },
+  "actionTitle": {
+    "message": "เปิด/ซ่อน AutoSGS"
+  },
+  "commandDesc": {
+    "message": "เปิดหรือซ่อนหน้าต่าง AutoSGS บนหน้าเว็บปัจจุบัน"
+  }
+}

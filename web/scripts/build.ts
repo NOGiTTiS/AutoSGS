@@ -91,14 +91,25 @@ export async function buildAll(): Promise<{ bookmarkletBytes: number }> {
   const contentCode = await extContentBuild.outputs[0].text()
   const teaBridgeCode = await extTeaBridgeBuild.outputs[0].text()
   const manifestData = await readFile(path.join(SRC_DIR, 'extension', 'manifest.json'))
+  const manifestJson = JSON.parse(manifestData.toString('utf8')) as { version: string }
+  const extVersion = manifestJson.version
+  const localeThData = await readFile(path.join(SRC_DIR, 'extension', '_locales', 'th', 'messages.json'))
+  const localeEnData = await readFile(path.join(SRC_DIR, 'extension', '_locales', 'en', 'messages.json'))
   const sharedIcon = path.resolve(WEB_ROOT, '..', 'assets', 'icon.png')
   const iconData = await readFile(sharedIcon)
+
+  const extLocaleThDir = path.join(extDir, '_locales', 'th')
+  const extLocaleEnDir = path.join(extDir, '_locales', 'en')
+  await mkdir(extLocaleThDir, { recursive: true })
+  await mkdir(extLocaleEnDir, { recursive: true })
 
   await writeFile(path.join(extDir, 'background.js'), bgCode, 'utf8')
   await writeFile(path.join(extDir, 'content.js'), contentCode, 'utf8')
   await writeFile(path.join(extDir, 'teaBridge.js'), teaBridgeCode, 'utf8')
   await writeFile(path.join(extDir, 'manifest.json'), manifestData)
   await writeFile(path.join(extIconsDir, 'icon128.png'), iconData)
+  await writeFile(path.join(extLocaleThDir, 'messages.json'), localeThData)
+  await writeFile(path.join(extLocaleEnDir, 'messages.json'), localeEnData)
 
   // 3. Build Static Web Portal + Sandbox + Extension ZIP
   const downloadsDir = path.join(portalDir, 'downloads')
@@ -111,8 +122,12 @@ export async function buildAll(): Promise<{ bookmarkletBytes: number }> {
     { name: 'content.js', data: encoder.encode(contentCode) },
     { name: 'teaBridge.js', data: encoder.encode(teaBridgeCode) },
     { name: 'icons/icon128.png', data: new Uint8Array(iconData) },
+    { name: '_locales/th/messages.json', data: new Uint8Array(localeThData) },
+    { name: '_locales/en/messages.json', data: new Uint8Array(localeEnData) },
   ])
+  const versionedZipName = `autosgs-extension-v${extVersion}.zip`
   await writeFile(path.join(downloadsDir, 'autosgs-extension.zip'), zipBytes)
+  await writeFile(path.join(extDir, versionedZipName), zipBytes)
 
   const cssBytes = await readFile(path.join(SRC_DIR, 'portal', 'portal.css'))
   const assetHash = createHash('sha256')
@@ -145,7 +160,7 @@ export async function buildAll(): Promise<{ bookmarkletBytes: number }> {
   const zipKb = (zipBytes.length / 1024).toFixed(1)
   console.log(`✅ Built AutoSGS Web:`)
   console.log(`   - Bookmarklet: ${sizeKb} KB (${bmBytes} bytes) -> dist/bookmarklet/`)
-  console.log(`   - Extension MV3 -> dist/extension/ (+ ${zipKb} KB ZIP in dist/portal/downloads/)`)
+  console.log(`   - Extension MV3 v${extVersion} -> dist/extension/${versionedZipName} (+ ${zipKb} KB ZIP in dist/portal/downloads/)`)
   console.log(`   - Portal & Sandbox -> dist/portal/`)
 
   return { bookmarkletBytes: bmBytes }

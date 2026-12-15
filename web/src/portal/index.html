@@ -72,8 +72,9 @@
       <div class="card">
         <h3 id="extTitle">🧩 ตัวเลือกที่ 2: Chrome / Edge Extension</h3>
         <p class="muted" id="extDesc"></p>
-        <div style="margin: 10px 0;">
-          <a class="btn" id="btnDownloadExt" href="./downloads/autosgs-extension.zip" download>📦 ดาวน์โหลด Extension (.zip)</a>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0;">
+          <a class="btn btn-accent" id="btnInstallCws" href="https://chromewebstore.google.com/detail/mdfngcmmcknleimggfhjdjpmledoogea" target="_blank" rel="noopener">🧩 ติดตั้งจาก Chrome Web Store</a>
+          <a class="btn" id="btnDownloadExt" href="./downloads/autosgs-extension.zip" download>📦 ดาวน์โหลดไฟล์ .zip (ติดตั้งเอง)</a>
         </div>
         <p class="muted" id="extSteps" style="font-size: 12.5px;"></p>
       </div>
@@ -121,8 +122,9 @@
         step3Desc: 'คลิกช่องคะแนนแรกของนักเรียนคนที่ 1 แล้วกด <b>▶ เริ่มกรอกทันที</b> (หรือ <span class="kbd">F2</span>) กด <span class="kbd">ESC</span> เพื่อหยุดฉุกเฉิน',
         extTitle: '🧩 ตัวเลือกที่ 2: Chrome / Edge Extension',
         extDesc: 'เปิดใช้ได้จากแถบส่วนขยายด้านบนขวา (หรือ <span class="kbd">Alt+Shift+S</span>) และ<b>รับคะแนนจาก NewTEA (tea.tn.ac.th) ข้ามแท็บอัตโนมัติ</b>',
-        downloadExt: '📦 ดาวน์โหลด Extension (.zip)',
-        extSteps: 'แตกไฟล์ ZIP → เปิด <code>chrome://extensions</code> → เปิด Developer Mode → กด <b>Load unpacked</b> เลือกโฟลเดอร์ที่แตกไว้',
+        installCws: '🧩 ติดตั้งจาก Chrome Web Store',
+        downloadExt: '📦 ดาวน์โหลดไฟล์ .zip (ติดตั้งเอง)',
+        extSteps: 'คลิกปุ่ม Chrome Web Store เพื่อติดตั้งได้ทันทีใน 1 คลิก (ใช้ได้ทั้ง Chrome และ Microsoft Edge) หรือโหลดไฟล์ .zip แตกไฟล์ → <code>chrome://extensions</code> → เปิด Developer Mode → <b>Load unpacked</b>',
         exeTitle: '💻 ตัวเลือกที่ 3: โปรแกรม Desktop (.exe)',
         exeDesc: 'หากต้องการใช้งานข้ามโปรแกรมอื่นที่ไม่ใช่เบราว์เซอร์ สามารถดาวน์โหลดเวอร์ชันติดตั้งพกพาเดิมได้',
         downloadExe: '📥 ดาวน์โหลด AutoSGS.exe',
@@ -155,8 +157,9 @@
         step3Desc: 'Click the first cell of student #1 and press <b>▶ Start Now</b> (or <span class="kbd">F2</span>). Press <span class="kbd">ESC</span> anytime for emergency stop.',
         extTitle: '🧩 Option 2: Chrome / Edge Extension',
         extDesc: 'Launch from the browser extensions toolbar (or <span class="kbd">Alt+Shift+S</span>) with <b>automatic cross-tab sync from NewTEA (tea.tn.ac.th)</b>.',
-        downloadExt: '📦 Download Extension (.zip)',
-        extSteps: 'Unzip the file → open <code>chrome://extensions</code> → enable Developer Mode → click <b>Load unpacked</b> and select the extracted folder.',
+        installCws: '🧩 Install from Chrome Web Store',
+        downloadExt: '📦 Download .zip (Manual Install)',
+        extSteps: 'Click the Chrome Web Store button for 1-click install (works on both Chrome and Microsoft Edge), or download the .zip → open <code>chrome://extensions</code> → enable Developer Mode → click <b>Load unpacked</b>.',
         exeTitle: '💻 Option 3: Desktop App (.exe)',
         exeDesc: 'If you need to auto-type into non-browser desktop applications, you can still download the portable desktop executable.',
         downloadExe: '📥 Download AutoSGS.exe',
@@ -197,6 +200,7 @@
       document.getElementById('step3Desc').innerHTML = s.step3Desc
       document.getElementById('extTitle').textContent = s.extTitle
       document.getElementById('extDesc').innerHTML = s.extDesc
+      document.getElementById('btnInstallCws').textContent = s.installCws
       document.getElementById('btnDownloadExt').textContent = s.downloadExt
       document.getElementById('extSteps').innerHTML = s.extSteps
       document.getElementById('exeTitle').textContent = s.exeTitle

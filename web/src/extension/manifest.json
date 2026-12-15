@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "AutoSGS — ระบบช่วยกรอกคะแนน SGS (TU-North)",
-  "version": "1.0.0",
-  "description": "ช่วยกรอกคะแนนจาก Excel / Google Sheets / NewTEA ลงระบบ SGS อัตโนมัติ รองรับครบ 3 โหมดโดยไม่ต้องติดตั้ง .exe",
+  "name": "__MSG_extName__",
+  "version": "1.1.0",
+  "default_locale": "th",
+  "description": "__MSG_extDescription__",
   "permissions": [
     "activeTab",
     "scripting",
@@ -12,7 +13,7 @@
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "เปิด/ซ่อน AutoSGS",
+    "default_title": "__MSG_actionTitle__",
     "default_icon": {
       "128": "icons/icon128.png"
     }
@@ -38,7 +39,7 @@
       "suggested_key": {
         "default": "Alt+Shift+S"
       },
-      "description": "เปิดหรือซ่อนหน้าต่าง AutoSGS บนหน้าเว็บปัจจุบัน"
+      "description": "__MSG_commandDesc__"
     }
   }
 }
